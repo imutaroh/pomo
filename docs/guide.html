@@ -99,6 +99,7 @@ kbd { display: inline-block; min-width: 1.8em; padding: 1px 6px; margin-right: 3
     <a href="#break">休憩</a>
     <a href="#panel">パネル</a>
     <a href="#keys">キーボード</a>
+    <a href="#setup">macOS 側の準備</a>
     <a href="#data">保存するもの</a>
   </nav>
 
@@ -150,7 +151,7 @@ kbd { display: inline-block; min-width: 1.8em; padding: 1px 6px; margin-right: 3
         <tr><td><kbd>⌃</kbd><kbd>⌥</kbd><kbd>P</kbd></td><td>開始 / 一時停止（どのアプリにいても）。<b>P</b>lay / <b>P</b>ause の P</td></tr>
         <tr><td><kbd>⌃</kbd><kbd>⌥</kbd><kbd>B</kbd></td><td>作業を終えて休憩へ。待機中なら、貯めた休憩を受け取る。<b>B</b>reak の B</td></tr>
         <tr><td><kbd>⌃</kbd><kbd>⌥</kbd><kbd>T</kbd></td><td>パネルを表示 / 隠す。<b>T</b>imer の T</td></tr>
-        <tr><td><kbd>Space</kbd></td><td>パネル ⇄ ウィンドウ。Finder のクイックルックと同じキー</td></tr>
+        <tr><td><kbd>Space</kbd></td><td>パネル ⇄ ウィンドウ</td></tr>
         <tr><td><kbd>⌘</kbd><kbd>1</kbd> <kbd>⌘</kbd><kbd>2</kbd></td><td>タイマー / 設定</td></tr>
         <tr><td><kbd>⌘</kbd><kbd>W</kbd></td><td>ウィンドウを閉じる（パネルも出さずにしまう）</td></tr>
       </tbody>
@@ -158,11 +159,23 @@ kbd { display: inline-block; min-width: 1.8em; padding: 1px 6px; margin-right: 3
     <p class="note">上の3つは、設定の「ショートカット」で組み合わせを押し直して変えられます。<kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd> のどれかを含めてください。コピーや終了など、Mac の基本操作と重なる組み合わせは使えません。</p>
     <p class="note">他のアプリが同じ組み合わせを使っていると、その行に「効いていません」と出ます。別の組み合わせにしてください。</p>
     <p class="note"><kbd>⌃</kbd><kbd>⌥</kbd> はどのキーにも共通です。あとの1文字は、英語の頭文字で覚えられます。</p>
-    <p class="note">はじめのガイドは、設定の「ショートカット」→「もう一度」で見直せます。最初に決めておくとよい設定は「ログイン時に起動」だけで、ほかは既定のまま使えます。</p>
+    <p class="note">はじめのガイドは、設定の「ショートカット」→「もう一度」で見直せます。</p>
+  </section>
+
+  <section class="sec" id="setup" aria-labelledby="setup-title">
+    <h2 id="setup-title"><span class="num" aria-hidden="true">05.</span>macOS 側の準備</h2>
+    <dl>
+      <dt>通知</dt>
+      <dd>休憩の始まりと終わりを、別のデスクトップやフルスクリーンにいても知らせます。はじめのガイドの最後で許可できます。断った場合は、システム設定 → 通知 → Quiet で変えられます。</dd>
+      <dt>ログイン時に起動</dt>
+      <dd>Mac を開いたらパネルがそこにいるようにします。承認を求められたら、システム設定 → 一般 → ログイン項目 で Quiet を許可してください。</dd>
+      <dt>ほかは不要</dt>
+      <dd>ショートカットも、会議中かどうかの判定も、許可なしで動きます。</dd>
+    </dl>
   </section>
 
   <section class="sec" id="data" aria-labelledby="data-title">
-    <h2 id="data-title"><span class="num" aria-hidden="true">05.</span>保存するもの</h2>
+    <h2 id="data-title"><span class="num" aria-hidden="true">06.</span>保存するもの</h2>
     <p>保存するのは設定だけです。計測した時間は Mac のメモリにだけ置き、アプリを終えると消えます。アカウントも、利用データの送信もありません。通信は、アップデートの確認とダウンロードだけです。</p>
   </section>
 </main>
