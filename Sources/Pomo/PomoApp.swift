@@ -52,6 +52,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         // 初回起動: メニューバーだけだと存在に気づけないので、母艦ウィンドウを開いて全体像を見せる。
         // 一度だけ（didOnboard）。母艦を開くとパネルはしまわれ、閉じれば戻る（排他切替）。
+        // 新しく入れた人だけ、ログイン時の起動を最初から有効にする（#86）。
+        // 「Mac を開いたらパネルがそこにいる」が Quiet の前提で、設定を開いてまで変える人は少ないため。
+        // 既存の利用者（didOnboard 済み）の設定は変えない。オフは設定ページのスイッチから
+        let isFreshInstall = !UserDefaults.standard.bool(forKey: "didOnboard")
+        if isFreshInstall {
+            _ = LoginLaunch.setEnabled(true)
+        }
+
         // #86 からは、本物のキーを押して覚える「はじめのガイド」を出す。キーが増えた版なので、
         // 既存ユーザーにも一度だけ出す（didOnboard ではなく別のキーで判定）
         if !UserDefaults.standard.bool(forKey: MainWindowController.onboardingKey) {
