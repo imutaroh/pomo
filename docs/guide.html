@@ -64,6 +64,7 @@ dd { margin: 0; color: var(--color-sub); }
 .keys th { font-weight: 500; color: var(--color-sub); font-size: 13px; }
 .keys td:first-child { width: 11em; white-space: nowrap; }
 .keys tr:last-child td { border-bottom: 0; }
+.keys b { color: var(--color-accent-text); }
 kbd { display: inline-block; min-width: 1.8em; padding: 1px 6px; margin-right: 3px; border: 1px solid var(--color-line); border-bottom-width: 2px; border-radius: 6px; background: var(--color-surface); font-family: var(--font-mono); font-size: 13px; text-align: center; letter-spacing: 0; }
 .note { margin-top: 18px; color: var(--color-sub); font-size: 15px; }
 .note + .note { margin-top: 8px; }
@@ -146,17 +147,18 @@ kbd { display: inline-block; min-width: 1.8em; padding: 1px 6px; margin-right: 3
     <table class="keys">
       <thead><tr><th scope="col">キー</th><th scope="col">できること</th></tr></thead>
       <tbody>
-        <tr><td><kbd>⌃</kbd><kbd>⌥</kbd><kbd>P</kbd></td><td>開始 / 一時停止（どのアプリにいても）</td></tr>
-        <tr><td><kbd>⌃</kbd><kbd>⌥</kbd><kbd>B</kbd></td><td>作業を終えて休憩へ。待機中なら、貯めた休憩を受け取る</td></tr>
-        <tr><td><kbd>⌃</kbd><kbd>⌥</kbd><kbd>T</kbd></td><td>パネルを表示 / 隠す</td></tr>
-        <tr><td><kbd>Space</kbd></td><td>パネル ⇄ ウィンドウ</td></tr>
+        <tr><td><kbd>⌃</kbd><kbd>⌥</kbd><kbd>P</kbd></td><td>開始 / 一時停止（どのアプリにいても）。<b>P</b>lay / <b>P</b>ause の P</td></tr>
+        <tr><td><kbd>⌃</kbd><kbd>⌥</kbd><kbd>B</kbd></td><td>作業を終えて休憩へ。待機中なら、貯めた休憩を受け取る。<b>B</b>reak の B</td></tr>
+        <tr><td><kbd>⌃</kbd><kbd>⌥</kbd><kbd>T</kbd></td><td>パネルを表示 / 隠す。<b>T</b>imer の T</td></tr>
+        <tr><td><kbd>Space</kbd></td><td>パネル ⇄ ウィンドウ。Finder のクイックルックと同じキー</td></tr>
         <tr><td><kbd>⌘</kbd><kbd>1</kbd> <kbd>⌘</kbd><kbd>2</kbd></td><td>タイマー / 設定</td></tr>
         <tr><td><kbd>⌘</kbd><kbd>W</kbd></td><td>ウィンドウを閉じる（パネルも出さずにしまう）</td></tr>
       </tbody>
     </table>
     <p class="note">上の3つは、設定の「ショートカット」で組み合わせを押し直して変えられます。<kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd> のどれかを含めてください。コピーや終了など、Mac の基本操作と重なる組み合わせは使えません。</p>
     <p class="note">他のアプリが同じ組み合わせを使っていると、その行に「効いていません」と出ます。別の組み合わせにしてください。</p>
-    <p class="note">はじめのガイドは、設定の「ショートカット」→「もう一度」で見直せます。</p>
+    <p class="note"><kbd>⌃</kbd><kbd>⌥</kbd> はどのキーにも共通です。あとの1文字は、英語の頭文字で覚えられます。</p>
+    <p class="note">はじめのガイドは、設定の「ショートカット」→「もう一度」で見直せます。最初に決めておくとよい設定は「ログイン時に起動」だけで、ほかは既定のまま使えます。</p>
   </section>
 
   <section class="sec" id="data" aria-labelledby="data-title">
