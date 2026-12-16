@@ -39,6 +39,15 @@ enum LoginLaunch {
         try? FileManager.default.removeItem(at: agentURL)
     }
 
+    /// 登録はしたが、システム設定の「ログイン項目」で利用者の許可を待っている状態か
+    static var needsApproval: Bool {
+        SMAppService.mainApp.status == .requiresApproval
+    }
+
+    static func openLoginItemsSettings() {
+        SMAppService.openSystemSettingsLoginItems()
+    }
+
     /// いまログイン時に起動する設定になっているか（正規ルートかフォールバックのどちらか）
     static var isEnabled: Bool {
         SMAppService.mainApp.status == .enabled || agentInstalled

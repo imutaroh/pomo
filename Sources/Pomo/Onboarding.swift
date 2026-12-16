@@ -1,6 +1,7 @@
 import AppKit
 import Combine
 import SwiftUI
+import UserNotifications
 
 /// はじめのガイド（#86）。説明文を読ませず、本物のキーを押して覚えてもらう。
 /// 1枚に1つ、大きなキーキャップと一語だけ。正しく押すとキーが空色に灯り、次へ進む。
@@ -15,6 +16,9 @@ struct OnboardingView: View {
     /// 慣れた人が続けて押しても取りこぼさないため
     @State private var queued = false
     @State private var loginEnabled = LoginLaunch.isEnabled
+    @State private var loginNeedsApproval = LoginLaunch.needsApproval
+    /// 通知の許可状態。nil は確認中
+    @State private var notificationStatus: UNAuthorizationStatus?
     @State private var spaceMonitor: Any?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -98,23 +102,14 @@ struct OnboardingView: View {
             keyCard(combo.display, label,
                     hint: combo == action.defaultCombo ? .words(action.mnemonic) : nil)
         case let .space(label):
-            keyCard("Space", label, hint: .text("Finder のクイックルックと同じ"))
+            keyCard("Space", label, hint: nil)
         case .done:
             VStack(spacing: 22) {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 54, weight: .bold))
                     .foregroundStyle(Tokens.kohaku)
-                // 初回に決めておくとよい設定はこれ1つだけ（他は既定のままで使える）
-                Toggle("ログイン時に起動", isOn: $loginEnabled)
-                    .toggleStyle(.switch)
-                    .tint(Tokens.kohaku)
-                    .pomoFont(13, weight: .bold)
-                    .foregroundStyle(Tokens.sumi)
-                    .fixedSize()
-                    .onChange(of: loginEnabled) { _, on in
-                        let result = LoginLaunch.setEnabled(on)
-                        if result.enabled != on { loginEnabled = result.enabled }
-                    }
+                // macOS 側で決めておくとよいのはこの2つだけ（ショートカット・会議中の判定は許可不要）
+                setupCard
                 Button(action: finish) {
                     Text("はじめる")
                         .pomoFont(15, weight: .bold)
@@ -129,10 +124,88 @@ struct OnboardingView: View {
         }
     }
 
+    /// 通知（休憩の合図）とログイン時の起動。どちらも任意で、断っても使える
+    private var setupCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 10) {
+                Image(systemName: "bell.fill")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(Tokens.kohakuDeep)
+                    .frame(width: 18)
+                Text("通知")
+                    .pomoFont(13, weight: .bold)
+                    .foregroundStyle(Tokens.sumi)
+                Spacer(minLength: 16)
+                notificationControl
+            }
+            HStack(spacing: 10) {
+                Image(systemName: "power")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(Tokens.kohakuDeep)
+                    .frame(width: 18)
+                Text("ログイン時に起動")
+                    .pomoFont(13, weight: .bold)
+                    .foregroundStyle(Tokens.sumi)
+                Spacer(minLength: 16)
+                if loginNeedsApproval {
+                    InlineLink(title: "システム設定", symbol: "arrow.up.right") {
+                        LoginLaunch.openLoginItemsSettings()
+                    }
+                } else {
+                    Toggle("", isOn: $loginEnabled)
+                        .toggleStyle(.switch)
+                        .labelsHidden()
+                        .tint(Tokens.kohaku)
+                        .onChange(of: loginEnabled) { _, on in
+                            let result = LoginLaunch.setEnabled(on)
+                            if result.enabled != on { loginEnabled = result.enabled }
+                            loginNeedsApproval = LoginLaunch.needsApproval
+                        }
+                }
+            }
+        }
+        .padding(18)
+        .frame(width: 300)
+        .background(
+            RoundedRectangle(cornerRadius: Tokens.radiusCard, style: .continuous).fill(Tokens.sky)
+        )
+        .onAppear(perform: refreshPermissions)
+        // システム設定から戻ってきたら状態を読み直す
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            refreshPermissions()
+        }
+    }
+
+    @ViewBuilder
+    private var notificationControl: some View {
+        switch notificationStatus {
+        case .authorized?, .provisional?:
+            Image(systemName: "checkmark.circle.fill")
+                .font(.system(size: 18, weight: .bold))
+                .foregroundStyle(Tokens.kohaku)
+                .accessibilityLabel("許可済み")
+        case .denied?:
+            InlineLink(title: "システム設定", symbol: "arrow.up.right") {
+                NotificationManager.openSystemSettings()
+            }
+        case nil:
+            ProgressView().controlSize(.small)
+        default:
+            InlineLink(title: "許可する") {
+                NotificationManager.shared.requestPermission { _ in refreshPermissions() }
+            }
+        }
+    }
+
+    private func refreshPermissions() {
+        NotificationManager.shared.authorizationStatus { notificationStatus = $0 }
+        loginEnabled = LoginLaunch.isEnabled
+        loginNeedsApproval = LoginLaunch.needsApproval
+    }
+
     private enum Hint {
         /// 頭文字を空色にした英単語（P → Play / Pause）
         case words([String])
-        case text(String)
     }
 
     private func keyCard(_ keys: String, _ label: String, hint: Hint?) -> some View {
@@ -143,10 +216,6 @@ struct OnboardingView: View {
             switch hint {
             case let .words(words):
                 mnemonicText(words)
-            case let .text(text):
-                Text(text)
-                    .pomoFont(13, weight: .bold)
-                    .foregroundStyle(Tokens.sumiSecondary)
             case nil:
                 EmptyView()
             }

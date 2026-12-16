@@ -96,6 +96,27 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
+    /// 通知の許可状態（はじめのガイドの表示用 #86）
+    func authorizationStatus(_ completion: @escaping @MainActor (UNAuthorizationStatus) -> Void) {
+        UNUserNotificationCenter.current().getNotificationSettings { settings in
+            let status = settings.authorizationStatus
+            Task { @MainActor in completion(status) }
+        }
+    }
+
+    /// はじめのガイドから許可を求める。未決定なら macOS の確認を出し、結果を返す
+    func requestPermission(_ completion: @escaping @MainActor (Bool) -> Void) {
+        ensureAuthorized(completion)
+    }
+
+    /// 通知を断った人のために、システム設定の Quiet の通知の画面を開く
+    static func openSystemSettings() {
+        let id = Bundle.main.bundleIdentifier ?? "com.imutaakihiro.pomo"
+        if let url = URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=\(id)") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
     /// 許可状態を確認し、未決定なら要求してから completion（MainActor）を呼ぶ。
     private func ensureAuthorized(_ completion: @escaping @MainActor (Bool) -> Void) {
         // クロージャ内では current()（シングルトン）を都度呼び、非 Sendable な center をキャプチャしない
