@@ -30,6 +30,9 @@ final class HotKeyManager {
     private var lastPanelMove = Date.distantPast
     private var spaceWatchdog: Timer?
     private static let spaceWindow: TimeInterval = 2
+    /// 母艦から Space でパネルへ戻った直後は、カーソルがパネルの上に無くても Space で母艦へ戻れるようにする
+    /// （Space の往復を続けて押せるように。#86）。この時刻までは乗せていなくても Space を拾う
+    private var spaceGraceUntil = Date.distantPast
 
     init(engine: TimerEngine, panelController: PanelController) {
         self.engine = engine
@@ -80,6 +83,7 @@ final class HotKeyManager {
         case ShortcutAction.panel.hotKeyID: panelController.toggleVisibility()
         case ShortcutAction.takeBreak.hotKeyID: takeBreak()
         case Self.spaceID:
+            spaceGraceUntil = .distantPast
             setPanelArmed(false)
             panelController.openMainWindow?()
         default: break
@@ -145,10 +149,19 @@ final class HotKeyManager {
         }
     }
 
+    /// 母艦の Space でパネルへ戻ったときに呼ばれる。2 秒間だけ、乗せていなくても Space で母艦へ戻れる
+    func allowSpaceBriefly() {
+        guard !HotKeyStatus.shared.suspended else { return }
+        spaceGraceUntil = Date().addingTimeInterval(Self.spaceWindow)
+        registerSpace()
+    }
+
     private func checkSpaceStillWanted() {
+        let shown = panelController.isShown
+        if Date() < spaceGraceUntil && shown { return }
         let inside = panelController.panel.frame.contains(NSEvent.mouseLocation)
         let fresh = Date().timeIntervalSince(lastPanelMove) < Self.spaceWindow
-        if !(inside && fresh && panelArmed && panelController.isShown && panelController.panel.isVisible) {
+        if !(inside && fresh && panelArmed && shown && panelController.panel.isVisible) {
             unregisterSpace()
         }
     }

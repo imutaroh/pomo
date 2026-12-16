@@ -7,7 +7,7 @@ import SwiftUI
 struct SettingsPage: View {
     @ObservedObject var engine: TimerEngine
     @ObservedObject private var settings = Settings.shared
-    @State private var loginEnabled = SMAppService.mainApp.status == .enabled || LoginLaunch.agentInstalled
+    @State private var loginEnabled = LoginLaunch.isEnabled
     @State private var loginNote: String?
     /// ダッシュボードへ戻る（母艦はサイドバーを持たないので、戻り道はページ側が抱える）
     private let back: () -> Void
@@ -264,26 +264,11 @@ struct SettingsPage: View {
                     .pomoFont(13)
                     .foregroundStyle(Tokens.sumi)
                     .onChange(of: loginEnabled) { _, enabled in
-                        if enabled {
-                            // まず正規ルート（SMAppService）。ad-hoc 署名では失敗する既知の制約があるため、
-                            // 非サンドボックス環境に限り LaunchAgent フォールバックで「Macを開いたらそこにいる」を保証する
-                            try? SMAppService.mainApp.register()
-                            if SMAppService.mainApp.status == .enabled {
-                                LoginLaunch.removeAgent() // 二重起動経路を残さない
-                                loginNote = nil
-                            } else if !LoginLaunch.isSandboxed, (try? LoginLaunch.installAgent()) != nil {
-                                loginNote = "LaunchAgent 方式で設定しました（ad-hoc ビルド用の代替。次回ログインから有効）"
-                            } else {
-                                // 登録できなかった: 理由を表示してトグルを戻す。
-                                // 戻し（false 代入）で onChange が再入し else 分岐に入るが、
-                                // そこでは loginNote を消さないので文言は残る。
-                                loginNote = "ログイン項目を登録できませんでした（署名済みのビルドで有効になります）"
-                                loginEnabled = false
-                            }
-                        } else {
-                            try? SMAppService.mainApp.unregister()
-                            LoginLaunch.removeAgent()
-                        }
+                        // 登録に失敗したらトグルを戻す。戻し（false 代入）で onChange が再入するが、
+                        // そのときは文言を消さない（文言を書き換えるのは有効にしようとしたときだけ）
+                        let result = LoginLaunch.setEnabled(enabled)
+                        if enabled { loginNote = result.note }
+                        if result.enabled != enabled { loginEnabled = result.enabled }
                     }
                 if let loginNote {
                     Text(loginNote)

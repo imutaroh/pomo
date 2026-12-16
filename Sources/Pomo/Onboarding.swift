@@ -11,6 +11,10 @@ struct OnboardingView: View {
     @ObservedObject private var settings = Settings.shared
     @State private var step = 0
     @State private var lit = false
+    /// 灯っている間（次へ移る前）に次のキーが押されたら覚えておき、移った直後に進める。
+    /// 慣れた人が続けて押しても取りこぼさないため
+    @State private var queued = false
+    @State private var loginEnabled = LoginLaunch.isEnabled
     @State private var spaceMonitor: Any?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -18,6 +22,16 @@ struct OnboardingView: View {
         case action(ShortcutAction, String)
         case space(String)
         case done
+
+        func accepts(_ action: ShortcutAction) -> Bool {
+            if case let .action(expected, _) = self { return expected == action }
+            return false
+        }
+
+        var isSpace: Bool {
+            if case .space = self { return true }
+            return false
+        }
     }
 
     private var steps: [Step] {
@@ -52,7 +66,11 @@ struct OnboardingView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .animation(.easeOut(duration: 0.3), value: step)
         .onReceive(HotKeyStatus.shared.pressed) { action in
-            if case let .action(expected, _) = steps[step], expected == action { advance() }
+            if steps[step].accepts(action) {
+                advance()
+            } else if lit, step + 1 < steps.count, steps[step + 1].accepts(action) {
+                queued = true
+            }
         }
         .onAppear(perform: installSpaceMonitor)
         .onDisappear(perform: removeSpaceMonitor)
@@ -76,14 +94,27 @@ struct OnboardingView: View {
     private var card: some View {
         switch steps[step] {
         case let .action(action, label):
-            keyCard(settings.combo(for: action).display, label)
+            let combo = settings.combo(for: action)
+            keyCard(combo.display, label,
+                    hint: combo == action.defaultCombo ? .words(action.mnemonic) : nil)
         case let .space(label):
-            keyCard("Space", label)
+            keyCard("Space", label, hint: .text("Finder のクイックルックと同じ"))
         case .done:
             VStack(spacing: 22) {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 54, weight: .bold))
                     .foregroundStyle(Tokens.kohaku)
+                // 初回に決めておくとよい設定はこれ1つだけ（他は既定のままで使える）
+                Toggle("ログイン時に起動", isOn: $loginEnabled)
+                    .toggleStyle(.switch)
+                    .tint(Tokens.kohaku)
+                    .pomoFont(13, weight: .bold)
+                    .foregroundStyle(Tokens.sumi)
+                    .fixedSize()
+                    .onChange(of: loginEnabled) { _, on in
+                        let result = LoginLaunch.setEnabled(on)
+                        if result.enabled != on { loginEnabled = result.enabled }
+                    }
                 Button(action: finish) {
                     Text("はじめる")
                         .pomoFont(15, weight: .bold)
@@ -98,11 +129,27 @@ struct OnboardingView: View {
         }
     }
 
-    private func keyCard(_ keys: String, _ label: String) -> some View {
+    private enum Hint {
+        /// 頭文字を空色にした英単語（P → Play / Pause）
+        case words([String])
+        case text(String)
+    }
+
+    private func keyCard(_ keys: String, _ label: String, hint: Hint?) -> some View {
         VStack(spacing: 24) {
             KeyCaps(keys: keys, scale: 2.6, lit: lit)
                 .scaleEffect(lit && !reduceMotion ? 1.06 : 1)
                 .animation(.spring(response: 0.25, dampingFraction: 0.6), value: lit)
+            switch hint {
+            case let .words(words):
+                mnemonicText(words)
+            case let .text(text):
+                Text(text)
+                    .pomoFont(13, weight: .bold)
+                    .foregroundStyle(Tokens.sumiSecondary)
+            case nil:
+                EmptyView()
+            }
             Text(label)
                 .pomoFont(22, weight: .heavy)
                 .foregroundStyle(Tokens.sumi)
@@ -115,13 +162,37 @@ struct OnboardingView: View {
         .accessibilityLabel("\(keys) で\(label)")
     }
 
+    /// "Play / Pause" の頭文字だけ空色・太字にする
+    private func mnemonicText(_ words: [String]) -> some View {
+        var result = AttributedString()
+        for (i, word) in words.enumerated() {
+            if i > 0 {
+                var sep = AttributedString(" / ")
+                sep.foregroundColor = Tokens.sumiTertiary
+                result += sep
+            }
+            var head = AttributedString(String(word.prefix(1)))
+            head.foregroundColor = Tokens.kohakuDeep
+            head.font = .system(size: 17, weight: .heavy, design: .rounded)
+            var rest = AttributedString(String(word.dropFirst()))
+            rest.foregroundColor = Tokens.sumiSecondary
+            rest.font = .system(size: 17, weight: .semibold, design: .rounded)
+            result += head + rest
+        }
+        return Text(result)
+    }
+
     private func advance() {
         guard !lit else { return }
         lit = true
         Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(650))
+            try? await Task.sleep(for: .milliseconds(320))
             lit = false
             if step < steps.count - 1 { step += 1 }
+            if queued {
+                queued = false
+                advance()
+            }
         }
     }
 
@@ -130,8 +201,12 @@ struct OnboardingView: View {
             guard event.keyCode == 49,
                   event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty
             else { return event }
-            if case .space = steps[step] {
+            if steps[step].isSpace {
                 advance()
+                return nil
+            }
+            if lit, step + 1 < steps.count, steps[step + 1].isSpace {
+                queued = true
                 return nil
             }
             return event

@@ -66,6 +66,7 @@ final class MainWindowController: NSObject, NSWindowDelegate {
               event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty
         else { return false }
         shrinkToPanel()
+        HotKeyManager.shared?.allowSpaceBriefly()
         return true
     }
 
