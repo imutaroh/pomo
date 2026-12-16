@@ -126,6 +126,8 @@ struct DashboardPage: View {
 
             TimerControlsView(engine: engine, settings: settings, large: true, hideTimerAdjust: true)
                 .padding(.top, engine.phase == .idle ? 0 : 6)
+
+            shortcutHints
         }
     }
 
@@ -156,6 +158,43 @@ struct DashboardPage: View {
             }
             .padding(.horizontal, 18)
             .accessibilityElement(children: .combine)
+        }
+    }
+
+    /// 押す場所のすぐ下に、同じことができるキーを見せる（Paco の「編集 ⌘ E」の作法 #86）。
+    /// ボタンの help だけではキーの存在に気づけないので、いま効くキーだけを状態ごとに出す
+    private var hints: [(keys: String, label: String)] {
+        switch engine.phase {
+        case .idle:
+            if settings.mode == .clock { return [] }
+            var list = [("⌃⌥P", "どこからでも開始")]
+            if engine.pendingBreakDuration != nil { list.append(("⌃⌥B", "休憩を受け取る")) }
+            return list
+        case .work:
+            var list = [("⌃⌥P", engine.isPaused ? "再開" : "一時停止")]
+            if engine.activeMode == .flow || engine.activeMode == .pomodoro { list.append(("⌃⌥B", "休憩へ")) }
+            return list
+        case .breakTime:
+            return [("⌃⌥P", engine.isPaused ? "再開" : "一時停止")]
+        }
+    }
+
+    @ViewBuilder
+    private var shortcutHints: some View {
+        let items = hints
+        if !items.isEmpty {
+            HStack(spacing: 14) {
+                ForEach(items, id: \.keys) { item in
+                    HStack(spacing: 5) {
+                        KeyCaps(keys: item.keys)
+                        Text(item.label)
+                            .pomoFont(11, weight: .medium)
+                            .foregroundStyle(Tokens.sumiTertiary)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .transition(.opacity)
         }
     }
 

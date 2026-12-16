@@ -214,7 +214,7 @@ struct PanelView: View {
                     }
                     .buttonStyle(.plain)
                     .onHover { pillHovered = $0 }
-                    .help("作業を終えて、この長さの休憩を始める")
+                    .help("作業を終えて、この長さの休憩を始める（⌃⌥B）")
                     .allowsHitTesting(armed)
                 } else {
                     Color.clear.frame(height: 23)
@@ -271,7 +271,7 @@ struct TimerControlsView: View {
                     .help("5分増やす")
                 } else if engine.pendingBreakDuration != nil {
                     CircleButton(symbol: "cup.and.saucer.fill", large: large, accessibilityLabel: "貯めた休憩を開始") { engine.startBreak() }
-                        .help("貯めた休憩を開始")
+                        .help("貯めた休憩を開始（⌃⌥B）")
                 }
                 }
             case .work:
@@ -282,7 +282,7 @@ struct TimerControlsView: View {
                 // フロー/ポモドーロだけ、作業を終えて休憩へ進める
                 if engine.activeMode == .flow || engine.activeMode == .pomodoro {
                     CircleButton(symbol: "cup.and.saucer.fill", large: large, accessibilityLabel: "作業を終えて休憩へ") { engine.finishWork() }
-                        .help("作業を終えて休憩へ（貯めた分だけ休める）")
+                        .help("作業を終えて休憩へ（貯めた分だけ休める・⌃⌥B）")
                 }
             case .breakTime:
                 CircleButton(symbol: "goforward.plus", large: large, accessibilityLabel: "休憩を5分延長") { engine.extendFiveMinutes() } // +5分（M4）

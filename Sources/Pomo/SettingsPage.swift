@@ -236,6 +236,7 @@ struct SettingsPage: View {
             sectionLabel("ショートカット")
             VStack(alignment: .leading, spacing: 14) {
                 shortcutRow("開始 / 一時停止", keys: "⌃⌥P", note: "どのアプリにいても効く")
+                shortcutRow("作業を終えて休憩へ", keys: "⌃⌥B", note: "貯めた休憩もこれで受け取れる")
                 shortcutRow("パネルを表示 / 隠す", keys: "⌃⌥T", note: "どのアプリにいても効く")
                 shortcutRow("ページ移動", keys: "⌘1〜4", note: "母艦ウィンドウを開く")
                 shortcutRow("ウィンドウを閉じる", keys: "⌘W", note: "パネルも出さず、すべてしまう")
