@@ -80,14 +80,6 @@ enum ShortcutAction: String, CaseIterable, Identifiable {
         }
     }
 
-    var note: String {
-        switch self {
-        case .toggle: return "どのアプリにいても効く"
-        case .takeBreak: return "貯めた休憩もこれで受け取れる"
-        case .panel: return "どのアプリにいても効く"
-        }
-    }
-
     var defaultCombo: KeyCombo {
         let mods = UInt32(controlKey | optionKey)
         switch self {

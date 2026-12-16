@@ -195,9 +195,6 @@ struct BreakOverlayView: View {
                     ProgressBar(progress: engine.progress, active: true)
                         .frame(width: min(360, geo.size.width * 0.25), height: 4)
 
-                    Text("画面から目を離して、少し伸びをしよう")
-                        .pomoFont(14)
-                        .foregroundStyle(Tokens.washi.opacity(0.45))
 
                     HStack(spacing: 14) {
                         PillButton(label: "+5分") { engine.extendFiveMinutes() }

@@ -216,15 +216,13 @@ struct DashboardPage: View {
 
             switch settings.mode {
             case .flow:
-                Text("止めるまで、今回の経過時間を測ります。")
-                    .pomoFont(12).foregroundStyle(Tokens.sumiSecondary)
+                EmptyView()
             case .pomodoro:
                 durationRow("集中する時間", value: $settings.pomodoroWorkMinutes)
             case .timer:
                 durationRow("タイマーの時間", value: $settings.timerMinutes)
             case .clock:
-                Text("現在時刻を表示します。開始操作はありません。")
-                    .pomoFont(12).foregroundStyle(Tokens.sumiSecondary)
+                EmptyView()
             }
         }
         .frame(maxWidth: .infinity)

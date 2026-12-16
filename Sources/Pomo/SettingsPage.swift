@@ -28,9 +28,6 @@ struct SettingsPage: View {
                 Text("設定")
                     .pomoFont(20, weight: .heavy)
                     .foregroundStyle(Tokens.sumi)
-                Text("タイマーの形式、休憩のふるまい、音。")
-                    .pomoFont(12)
-                    .foregroundStyle(Tokens.sumiSecondary)
             }
             .staggeredAppear(0)
 
@@ -62,12 +59,6 @@ struct SettingsPage: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
 
-                Text(modeDescription)
-                    .pomoFont(12)
-                    .foregroundStyle(Tokens.sumiSecondary)
-
-                Divider().overlay(Color.white)
-
                 // モード切替で条件行が静かに差し替わる
                 Group {
                     switch settings.mode {
@@ -75,7 +66,7 @@ struct SettingsPage: View {
                         settingRow("休憩の長さ") {
                             Picker("", selection: $settings.flowRatio) {
                                 ForEach([3, 4, 5, 6], id: \.self) { r in
-                                    Text("作業の 1/\(r)（45分なら約\(45 / r)分）").tag(r)
+                                    Text("作業の 1/\(r)").tag(r)
                                 }
                             }
                             .labelsHidden()
@@ -89,12 +80,6 @@ struct SettingsPage: View {
                             }
                             .labelsHidden()
                         }
-                        if settings.flowMaxMinutes > 0 {
-                            Text("上限に届いても止めません。合図（音・グロー・通知）だけ出し、リングは上限を分母に満ちていきます。")
-                                .pomoFont(12)
-                                .foregroundStyle(Tokens.sumiSecondary)
-                                .transition(.opacity)
-                        }
                     case .pomodoro:
                         settingRow("作業") {
                             stepper(value: $settings.pomodoroWorkMinutes, range: 5...120, step: 5, unit: "分")
@@ -107,24 +92,13 @@ struct SettingsPage: View {
                             stepper(value: $settings.timerMinutes, range: 5...120, step: 5, unit: "分")
                         }
                     case .clock:
-                        Text("現在時刻を表示するだけのモードです。開始・一時停止・記録はありません。")
-                            .pomoFont(12)
-                            .foregroundStyle(Tokens.sumiSecondary)
+                        EmptyView()
                     }
                 }
                 .transition(.opacity)
             }
             .animation(.easeOut(duration: 0.25), value: settings.mode)
             .pomoCard()
-        }
-    }
-
-    private var modeDescription: String {
-        switch settings.mode {
-        case .flow: return "作業はカウントアップ。終えると、作業した時間に応じた休憩が自動で算出されます。"
-        case .pomodoro: return "残り時間と今回の経過時間を見ながら、決まった長さで集中と休憩を切り替えます。"
-        case .timer: return "好きな時間を測るだけのカウントダウンタイマーです。"
-        case .clock: return "現在時刻を表示します。開始操作はありません。"
         }
     }
 
@@ -155,17 +129,14 @@ struct SettingsPage: View {
             VStack(alignment: .leading, spacing: 14) {
                 settingRow("集中時の濃さ") {
                     Picker("", selection: opacityBinding) {
-                        Text("15%（ほぼ消える）").tag(15)
+                        Text("15%").tag(15)
                         Text("30%").tag(30)
                         Text("50%").tag(50)
                         Text("70%").tag(70)
-                        Text("100%（透けない）").tag(100)
+                        Text("100%").tag(100)
                     }
                     .labelsHidden()
                 }
-                Text("タイマー実行中、パネルがどれくらい見えるか。マウスを乗せると必ず戻ります。")
-                    .pomoFont(12)
-                    .foregroundStyle(Tokens.sumiSecondary)
             }
             .pomoCard()
         }
@@ -238,13 +209,10 @@ struct SettingsPage: View {
                 ForEach(ShortcutAction.allCases) { action in
                     editableShortcutRow(action)
                 }
-                Text("組み合わせを押すと変えられます。⌃ ⌥ ⌘ のどれかと一緒に押してください。")
-                    .pomoFont(11)
-                    .foregroundStyle(Tokens.sumiTertiary)
                 Divider().overlay(Color.white)
-                shortcutRow("パネル ⇄ ウィンドウ", keys: "Space", note: "パネルに乗せて / タイマー画面で")
-                shortcutRow("タイマー / 設定", keys: "⌘1〜2", note: "母艦ウィンドウを開く")
-                shortcutRow("ウィンドウを閉じる", keys: "⌘W", note: "パネルも出さず、すべてしまう")
+                shortcutRow("パネル ⇄ ウィンドウ", keys: "Space", note: "")
+                shortcutRow("タイマー / 設定", keys: "⌘1〜2", note: "")
+                shortcutRow("ウィンドウを閉じる", keys: "⌘W", note: "")
             }
             .pomoCard()
         }
@@ -252,14 +220,9 @@ struct SettingsPage: View {
 
     private func editableShortcutRow(_ action: ShortcutAction) -> some View {
         HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(action.title)
-                    .pomoFont(13)
-                    .foregroundStyle(Tokens.sumi)
-                Text(action.note)
-                    .pomoFont(11)
-                    .foregroundStyle(Tokens.sumiTertiary)
-            }
+            Text(action.title)
+                .pomoFont(13)
+                .foregroundStyle(Tokens.sumi)
             Spacer()
             ShortcutRecorder(action: action)
         }
