@@ -1,18 +1,15 @@
 import SwiftUI
 
-// 母艦ウィンドウで共用する白カード・見出し・選択チップ。
+// 母艦ウィンドウで共用するカード・見出し・チップ・リンク・キーキャップ（catnose 作品の作法 #86）。
 
 extension View {
+    /// 淡い空色の面で浮かせるカード。罫線は引かない（Paco の機能カードの作法）
     func pomoCard() -> some View {
-        padding(24)
+        padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
-                RoundedRectangle(cornerRadius: Tokens.radiusCard)
-                    .fill(Color.white)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: Tokens.radiusCard)
-                            .strokeBorder(Tokens.line, lineWidth: 1)
-                    )
+                RoundedRectangle(cornerRadius: Tokens.radiusCard, style: .continuous)
+                    .fill(Tokens.sky)
             )
     }
 
@@ -38,87 +35,96 @@ struct StaggeredAppear: ViewModifier {
     }
 }
 
+/// カードの上に置く小見出し。墨の太字（Paco の機能カードの見出しと同じ重さ）
 func sectionLabel(_ text: String) -> some View {
     Text(text)
-        .pomoFont(12, weight: .medium)
-        .foregroundStyle(Tokens.sumiSecondary)
+        .pomoFont(13, weight: .bold)
+        .foregroundStyle(Tokens.sumi)
 }
 
-func sectionEyebrow(_ text: String) -> some View {
-    HStack(spacing: 7) {
-        ZStack {
-            Circle().strokeBorder(Tokens.kohaku, lineWidth: 1)
-            Circle().fill(Tokens.kohaku).frame(width: 3.5, height: 3.5)
-        }
-        .frame(width: 10, height: 10)
+/// ページ見出しの上に置く空色のラベル（Paco の「パコのモットー」の形）
+func sectionEyebrow(_ text: String, symbol: String = "sparkle") -> some View {
+    HStack(spacing: 5) {
+        Image(systemName: symbol)
+            .font(.system(size: 11, weight: .bold))
         Text(text)
-            .font(.system(size: 11, weight: .semibold, design: .monospaced))
-            .tracking(1.4)
-            .foregroundStyle(Tokens.sumiSecondary)
+            .pomoFont(12, weight: .bold)
     }
+    .foregroundStyle(Tokens.kohakuText)
     .accessibilityElement(children: .combine)
 }
 
-/// 番号つきのぶら下げ行。mono の番号を左の溝に置き、見出しと本文はその右で左端を揃える
-/// （手順や箇条書きを、記号ではなく「計器の目盛り」として並べる意図）。
+/// 空色の丸に白抜きの番号（Paco の複数貼り付けの番号バッジの形）
+struct NumberBadge: View {
+    let number: Int
+
+    var body: some View {
+        Text("\(number)")
+            .font(.system(size: 11, weight: .bold, design: .rounded))
+            .foregroundStyle(.white)
+            .frame(width: 20, height: 20)
+            .background(Circle().fill(Tokens.kohakuDeep))
+            .accessibilityHidden(true)
+    }
+}
+
+/// 番号つきのぶら下げ行。番号バッジを左に置き、見出しと本文はその右で左端を揃える
 struct NumberedRow: View {
-    let number: String
+    let number: Int
     let title: String
     let detail: String
     var last = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .top, spacing: 10) {
-                Text(number)
-                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(Tokens.kohakuText)
-                    .frame(width: 18, alignment: .leading)
-                    .padding(.top, 2)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(title)
-                        .pomoFont(13, weight: .semibold)
-                        .foregroundStyle(Tokens.sumi)
-                    Text(detail)
-                        .pomoFont(12)
-                        .foregroundStyle(Tokens.sumiSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 10)
-            .accessibilityElement(children: .combine)
-            if !last {
-                Divider().overlay(Tokens.line)
+        HStack(alignment: .top, spacing: 12) {
+            NumberBadge(number: number)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .pomoFont(13, weight: .bold)
+                    .foregroundStyle(Tokens.sumi)
+                Text(detail)
+                    .pomoFont(12)
+                    .foregroundStyle(Tokens.sumiSecondary)
+                    .lineSpacing(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, last ? 0 : 14)
+        .accessibilityElement(children: .combine)
     }
 }
 
-/// 母艦の細いテキストリンク（フッター・各ページのヘッダーで共用）。
-/// 面を持たず、ティールの文字だけで操作を示す（ボタンは主操作のリング下だけに絞る意図）。
+/// 母艦の小さなカプセルボタン（フッター・各ページのヘッダーで共用）。
+/// 淡いグレーの地に濃いグレーの文字（Paco の「すべての機能を見る →」の形）
 struct InlineLink: View {
     let title: String
     var symbol: String?
-    var weight: Font.Weight = .semibold
-    /// 現在地を指すリンク: 墨色にして押せなくする
+    var weight: Font.Weight = .bold
+    /// 現在地を指すリンク: 墨で塗って押せなくする
     var current = false
     let action: () -> Void
     @State private var hovered = false
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 5) {
+            HStack(spacing: 4) {
                 if let symbol {
                     Image(systemName: symbol)
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.system(size: 10, weight: .bold))
                 }
                 Text(title).pomoFont(12, weight: weight)
             }
-            .foregroundStyle(current ? Tokens.sumi : (hovered ? Tokens.kohakuDeep : Tokens.kohakuText))
-            .contentShape(Rectangle())
+            .foregroundStyle(current ? Color.white : Tokens.sumiButton)
+            .padding(.horizontal, 11)
+            .padding(.vertical, 5)
+            .background(
+                Capsule().fill(current ? AnyShapeStyle(Tokens.sumi)
+                               : AnyShapeStyle(hovered ? Tokens.line : Tokens.usugumo))
+            )
+            .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
         .disabled(current)
         .onHover { hovered = $0 }
         .animation(.easeOut(duration: 0.15), value: hovered)
@@ -135,6 +141,7 @@ struct BackToTimerLink: View {
     }
 }
 
+/// 選択チップ。未選択は淡いグレー、選択中は空色で塗って白抜き（Paco のフィルタチップの形）
 struct SelectChip: View {
     let label: String
     let selected: Bool
@@ -144,16 +151,61 @@ struct SelectChip: View {
     var body: some View {
         Button(action: action) {
             Text(label)
-                .pomoFont(12, weight: selected ? .semibold : .medium)
-                .foregroundStyle(selected ? Color.white : Tokens.sumiSecondary)
+                .pomoFont(12, weight: .bold)
+                .foregroundStyle(selected ? Color.white : Tokens.sumiButton)
                 .padding(.horizontal, 12)
-                .padding(.vertical, 5)
-                .background(Capsule().fill(selected ? Tokens.sumi : (hovered ? Tokens.usugumo : Color.white)))
-                .overlay(Capsule().strokeBorder(selected ? Tokens.sumi : Tokens.line, lineWidth: 1))
+                .padding(.vertical, 6)
+                .background(
+                    Capsule().fill(selected ? AnyShapeStyle(Tokens.kohakuDeep)
+                                   : AnyShapeStyle(hovered ? Tokens.line : Tokens.usugumo))
+                )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
         .onHover { hovered = $0 }
         .animation(.easeOut(duration: 0.15), value: hovered)
+        .animation(.easeOut(duration: 0.15), value: selected)
         .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+/// キーキャップ風の表示（Paco の「編集 ⌘ E」の形）。"⌃⌥P" は ⌃・⌥・P の3つに分けて並べる
+struct KeyCaps: View {
+    let keys: String
+
+    /// 修飾キーは1文字ずつ、それ以外はひとまとまりにする（"⌘1〜4" → ["⌘", "1〜4"]）
+    private var parts: [String] {
+        var result: [String] = []
+        var rest = ""
+        for ch in keys {
+            if "⌘⌃⌥⇧".contains(ch) {
+                result.append(String(ch))
+            } else {
+                rest.append(ch)
+            }
+        }
+        if !rest.isEmpty { result.append(rest) }
+        return result
+    }
+
+    var body: some View {
+        HStack(spacing: 3) {
+            ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
+                Text(part)
+                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+                    .foregroundStyle(Tokens.sumiSecondary)
+                    .frame(minWidth: 20, minHeight: 20)
+                    .padding(.horizontal, part.count > 1 ? 5 : 0)
+                    .background(
+                        RoundedRectangle(cornerRadius: Tokens.radiusChip, style: .continuous)
+                            .fill(Color.white)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: Tokens.radiusChip, style: .continuous)
+                            .strokeBorder(Tokens.line, lineWidth: 1)
+                    )
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(keys)
     }
 }

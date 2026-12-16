@@ -162,10 +162,10 @@ struct BreakOverlayView: View {
             ZStack {
                 Tokens.sumi.opacity(0.92)
 
-                // 呼吸のリズムの琥珀のグロー（4秒周期・休憩のペースメーカー）
+                // 呼吸のリズムの空色のグロー（4秒周期・休憩のペースメーカー）
                 Circle()
                     .fill(RadialGradient(
-                        colors: [Tokens.kohaku.opacity(0.12), .clear],
+                        colors: [Tokens.kohaku.opacity(0.18), .clear],
                         center: .center, startRadius: 60, endRadius: 380
                     ))
                     .frame(width: dim * 0.7, height: dim * 0.7)
@@ -177,18 +177,17 @@ struct BreakOverlayView: View {
 
                 VStack(spacing: 26) {
                     Text("ひと休み")
-                        .pomoFont(22, weight: .medium)
+                        .pomoFont(22, weight: .bold)
                         .foregroundStyle(Tokens.washi.opacity(0.6))
 
                     Text(engine.timeString)
-                        .font(.system(size: 110, weight: .medium, design: .monospaced))
-                        .monospacedDigit()
+                        .font(.pomoDigits(110, weight: .bold))
                         .foregroundStyle(Tokens.washi)
                         .contentTransition(.numericText())
 
                     if let worked = engine.lastWorkString {
                         Text("今回の集中 \(worked)")
-                            .font(.system(size: 15, weight: .medium, design: .monospaced))
+                            .font(.pomoDigits(15, weight: .bold))
                             .foregroundStyle(Tokens.kohaku)
                             .contentTransition(.numericText())
                     }
@@ -233,7 +232,7 @@ struct PillButton: View {
     var body: some View {
         Button(action: action) {
             Text(label)
-                .pomoFont(14, weight: .semibold)
+                .pomoFont(14, weight: .bold)
                 .foregroundStyle(Tokens.washi.opacity(0.9))
                 .padding(.horizontal, 22)
                 .padding(.vertical, 10)

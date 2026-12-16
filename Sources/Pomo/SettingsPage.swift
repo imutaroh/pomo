@@ -21,12 +21,12 @@ struct SettingsPage: View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    sectionEyebrow("SETTINGS")
+                    sectionEyebrow("Quiet の設定", symbol: "slider.horizontal.3")
                     Spacer()
                     BackToTimerLink(action: back)
                 }
                 Text("設定")
-                    .pomoFont(18, weight: .semibold)
+                    .pomoFont(20, weight: .heavy)
                     .foregroundStyle(Tokens.sumi)
                 Text("タイマーの形式、休憩のふるまい、音。")
                     .pomoFont(12)
@@ -66,7 +66,7 @@ struct SettingsPage: View {
                     .pomoFont(12)
                     .foregroundStyle(Tokens.sumiSecondary)
 
-                Divider().overlay(Tokens.sumi.opacity(0.05))
+                Divider().overlay(Color.white)
 
                 // モード切替で条件行が静かに差し替わる
                 Group {
@@ -255,12 +255,7 @@ struct SettingsPage: View {
                     .foregroundStyle(Tokens.sumiTertiary)
             }
             Spacer()
-            Text(keys)
-                .font(.system(size: 13, weight: .medium, design: .monospaced))
-                .foregroundStyle(Tokens.sumi.opacity(0.75))
-                .padding(.horizontal, 8)
-                .padding(.vertical, 3)
-                .background(RoundedRectangle(cornerRadius: 6).fill(Tokens.sumi.opacity(0.05)))
+            KeyCaps(keys: keys)
         }
     }
 
@@ -334,8 +329,7 @@ struct SettingsPage: View {
     private func stepper(value: Binding<Int>, range: ClosedRange<Int>, step: Int, unit: String) -> some View {
         HStack(spacing: 10) {
             Text("\(value.wrappedValue)\(unit)")
-                .font(.system(size: 13, weight: .medium, design: .monospaced))
-                .monospacedDigit()
+                .font(.pomoDigits(13))
                 .foregroundStyle(Tokens.sumi)
             Stepper("", value: value, in: range, step: step)
                 .labelsHidden()

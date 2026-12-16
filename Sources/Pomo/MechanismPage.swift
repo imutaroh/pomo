@@ -1,8 +1,7 @@
 import SwiftUI
 
 /// 「仕組み」ページ。フロータイマーという手法そのものと、Quiet がそれをどう実装しているかを説明する。
-/// 「願い」が作り手の声（明朝）で語るのに対し、こちらは説明なので本文は sans のまま。
-/// 唯一の例外が結び（名前の由来）で、そこだけ声色を明朝に切り替える。
+/// 2026-12-16（#86）に明朝をやめ、全編 SF にした。結び（名前の由来）は太さを一段上げて声色を分ける。
 struct MechanismPage: View {
     /// ダッシュボードへ戻る（母艦はサイドバーを持たないので、戻り道はページ側が抱える）
     let back: () -> Void
@@ -11,12 +10,12 @@ struct MechanismPage: View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    sectionEyebrow("MECHANISM")
+                    sectionEyebrow("Quiet のしくみ", symbol: "gearshape.fill")
                     Spacer()
                     BackToTimerLink(action: back)
                 }
                 Text("フロータイマーとは")
-                    .pomoFont(18, weight: .semibold)
+                    .pomoFont(20, weight: .heavy)
                     .foregroundStyle(Tokens.sumi)
             }
             .staggeredAppear(0)
@@ -32,27 +31,26 @@ struct MechanismPage: View {
                 .staggeredAppear(2)
 
             VStack(alignment: .leading, spacing: 0) {
-                NumberedRow(number: "01", title: "測る",
+                NumberedRow(number: 1, title: "測る",
                             detail: "パネルが作業時間を静かに数えます。手を止めるまで、区切りは来ません。")
-                NumberedRow(number: "02", title: "止める",
+                NumberedRow(number: 2, title: "止める",
                             detail: "集中が切れたら、自分で止めます。そのとき、働いた時間に応じた休憩が貯まっています。割合は設定で変えられます。")
-                NumberedRow(number: "03", title: "休む",
+                NumberedRow(number: 3, title: "休む",
                             detail: "貯まった休憩が画面いっぱいに広がります。会議中は遠慮します。キーボードは奪いません。")
-                NumberedRow(number: "04", title: "残らない",
+                NumberedRow(number: 4, title: "残らない",
                             detail: "何も記録されません。今回どれだけやったかを見て、次に進むだけです。", last: true)
             }
             .pomoCard()
             .staggeredAppear(3)
 
             VStack(alignment: .leading, spacing: 16) {
-                Divider().overlay(Tokens.line)
                 bodyText("時間割で休憩を割り込ませるアプリとも、集中の統計を積み上げるフロータイマーとも、Quiet は少し違います。休憩はスケジュールではなく報酬として届き、記録は増えるのではなく消えていきます。")
             }
             .staggeredAppear(4)
 
-            // 名前の由来だけは説明ではなく「声」なので、願いのページと同じ明朝に切り替える
+            // 名前の由来だけは説明ではなく「声」なので、墨の濃さと太さを一段上げて声色を分ける
             Text("25分で鳴るタイマーも、積み上がっていく記録も、「今日は何分できた？」という問いかけも、集中にとってはノイズでした。ひとつずつ消していって、最後に残ったのが静けさです。名前は、その結果からとりました。")
-                .font(.system(size: 14.5, weight: .regular, design: .serif))
+                .pomoFont(14, weight: .medium)
                 .foregroundStyle(Tokens.sumi.opacity(0.85))
                 .lineSpacing(7)
                 .fixedSize(horizontal: false, vertical: true)

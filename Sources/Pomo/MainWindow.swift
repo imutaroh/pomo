@@ -76,7 +76,7 @@ final class MainWindowController: NSObject, NSWindowDelegate {
             w.isReleasedWhenClosed = false
             // 白ベース方針: ダークモードでも常にライト・和紙背景
             w.appearance = NSAppearance(named: .aqua)
-            w.backgroundColor = NSColor(red: 0xFA / 255, green: 0xFB / 255, blue: 0xFC / 255, alpha: 1) // Tokens.canvas と一致
+            w.backgroundColor = NSColor(red: 0xFC / 255, green: 0xFE / 255, blue: 0xFF / 255, alpha: 1) // Tokens.canvas と一致
             w.titlebarAppearsTransparent = true
             w.titleVisibility = .hidden
             // 位置は覚えない（frameAutosave も center もしない）。母艦はパネルの右上角に呼び出されるだけで、
@@ -196,28 +196,25 @@ struct MainWindowView: View {
         }
     }
 
-    /// 下端の細いバー。左に他ページへのリンク、右にパネル復帰のキーの覚え書き
+    /// 下端のバー。左に他ページへのカプセル、右にパネル復帰のキーキャップ（罫線では区切らない #86）
     private var footer: some View {
         VStack(spacing: 0) {
-            Rectangle().fill(Tokens.line).frame(height: 1)
-            HStack(spacing: 16) {
+            HStack(spacing: 6) {
                 footerLink(.settings)
                 footerLink(.philosophy)
                 footerLink(.mechanism)
                 Spacer(minLength: 12)
-                Text("⌃⌥T")
-                    .font(.system(size: 11, design: .monospaced))
-                    .foregroundStyle(Tokens.sumiTertiary)
+                KeyCaps(keys: "⌃⌥T")
                     .help("パネルを表示 / 隠す（どのアプリにいても効く）")
                     .accessibilityLabel("パネルの表示切り替えは コントロール オプション T")
             }
             .padding(.horizontal, 22)
-            .padding(.vertical, 11)
+            .padding(.vertical, 12)
         }
     }
 
     private func footerLink(_ item: SidebarItem) -> some View {
-        InlineLink(title: item.footerLabel, weight: .medium, current: state.selection == item) {
+        InlineLink(title: item.footerLabel, current: state.selection == item) {
             select(item)
         }
     }

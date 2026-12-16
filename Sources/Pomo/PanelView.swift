@@ -68,7 +68,7 @@ struct PanelView: View {
 
     var body: some View {
         glassCard
-            // 終了の合図: 琥珀のグロー（M5）
+            // 終了の合図: 空色のグロー（M5）
             .overlay {
                 if engine.justFinished {
                     RoundedRectangle(cornerRadius: Tokens.cornerRadius)
@@ -173,8 +173,8 @@ struct PanelView: View {
                 Spacer()
 
                 Text(phaseLabel)
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(Tokens.sumi.opacity(0.5)) // サブテキストは墨50%（§6 の原則）
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(Tokens.sumiSecondary)
                     .opacity(hovering || engine.phase == .idle || engine.isPaused || engine.justFinished ? 1 : 0)
 
                 // 巨大な丸ゴシック数字（P0-1: ウィンドウ幅の約6割）
@@ -183,18 +183,16 @@ struct PanelView: View {
                     // ただし時計モードは常に8桁（HH:MM:SS）で 54pt×縮小0.7 でも 170pt に入らず
                     // 末尾が「…」に切られるため、母艦と同じ流儀でモード分岐だけ一段小さくする
                     // （時計⇄他モードの切替は待機中しか起きないので、実行中のガクッは発生しない）
-                    .font(.system(size: engine.phase == .idle && settings.mode == .clock ? 40 : 54,
-                                  weight: .medium, design: .monospaced))
+                    .font(.pomoDigits(engine.phase == .idle && settings.mode == .clock ? 40 : 54, weight: .bold))
                     .minimumScaleFactor(0.7)
                     .lineLimit(1)
                     .frame(maxWidth: 170)
-                    .monospacedDigit()
                     .foregroundStyle(Tokens.sumi) // 白ベース化に伴い数字は墨色（2026-06-11 の方針転換）
                     .contentTransition(.numericText())
 
                 if let detailLabel {
                     Text(detailLabel)
-                        .font(.system(size: 11, weight: .medium, design: .monospaced))
+                        .font(.pomoDigits(11, weight: .bold))
                         .foregroundStyle(Tokens.kohakuDeep)
                         .contentTransition(.numericText())
                 }
@@ -207,8 +205,7 @@ struct PanelView: View {
                             Image(systemName: "cup.and.saucer.fill")
                                 .font(.system(size: 10))
                             Text("休憩 +\(engine.bankedBreakString)")
-                                .font(.system(size: 12, weight: .semibold, design: .monospaced))
-                                .monospacedDigit()
+                                .font(.pomoDigits(12, weight: .bold))
                         }
                         .foregroundStyle(Tokens.kohakuDeep)
                         .padding(.horizontal, 10)
@@ -335,15 +332,16 @@ struct CircleButton: View {
 
     var body: some View {
         if large {
-            // 母艦: 黒丸の主ボタン＋白の副ボタン。ホバーで浮き、押下で沈む
+            // 母艦: 黒丸の主ボタン＋淡いグレーの副ボタン（Paco の「ダウンロード」と「すべての機能を見る」の組）。
+            // 影は主ボタンだけ。ホバーで浮き、押下で沈む
             Button(action: action) {
                 label
                     .background(
-                        Circle().fill(prominent ? AnyShapeStyle(Tokens.kohakuDeep) : AnyShapeStyle(Color.white))
+                        Circle().fill(prominent ? AnyShapeStyle(Tokens.sumi)
+                                      : AnyShapeStyle(hovered ? Tokens.line : Tokens.usugumo))
                     )
-                    .overlay(Circle().strokeBorder(Tokens.sumi.opacity(prominent ? 0 : 0.08), lineWidth: 1))
                     .shadow(
-                        color: .black.opacity(prominent ? (hovered ? 0.22 : 0.14) : (hovered ? 0.10 : 0.06)),
+                        color: .black.opacity(prominent ? (hovered ? 0.22 : 0.14) : 0),
                         radius: hovered ? 10 : 6, y: 3
                     )
                     .scaleEffect(hovered ? 1.04 : 1)
@@ -370,7 +368,7 @@ struct CircleButton: View {
     private var label: some View {
         Image(systemName: symbol)
             .font(.system(size: iconSize, weight: .semibold))
-            .foregroundStyle(prominent ? Tokens.washi : Tokens.sumi.opacity(0.75))
+            .foregroundStyle(prominent ? Color.white : Tokens.sumiButton)
             .frame(width: diameter, height: diameter)
             // アイコン差し替え（再生⇄一時停止）のクロスフェードは母艦のみ。パネルは従来どおり
             .contentTransition(large ? .symbolEffect(.replace) : .identity)
