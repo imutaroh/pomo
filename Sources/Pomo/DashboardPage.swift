@@ -163,20 +163,26 @@ struct DashboardPage: View {
 
     /// 押す場所のすぐ下に、同じことができるキーを見せる（Paco の「編集 ⌘ E」の作法 #86）。
     /// ボタンの help だけではキーの存在に気づけないので、いま効くキーだけを状態ごとに出す
+    /// キーは設定で変えられるので、表示も設定から引く。Space（パネルへ戻る）は空きがあるときだけ最後に置く。
+    /// 多くても2つ（420 幅に3つは収まらない）。待機中のポモドーロ/タイマーは時間設定の行が増えて
+    /// 540 の高さに収まらなくなるので出さない
     private var hints: [(keys: String, label: String)] {
+        if engine.phase == .idle && (settings.mode == .pomodoro || settings.mode == .timer) { return [] }
+        let toggle = settings.combo(for: .toggle).display
+        let takeBreak = settings.combo(for: .takeBreak).display
+        var list: [(String, String)] = []
         switch engine.phase {
         case .idle:
-            if settings.mode == .clock { return [] }
-            var list = [("⌃⌥P", "どこからでも開始")]
-            if engine.pendingBreakDuration != nil { list.append(("⌃⌥B", "休憩を受け取る")) }
-            return list
+            if settings.mode != .clock { list.append((toggle, "開始")) }
+            if engine.pendingBreakDuration != nil { list.append((takeBreak, "休憩を受け取る")) }
         case .work:
-            var list = [("⌃⌥P", engine.isPaused ? "再開" : "一時停止")]
-            if engine.activeMode == .flow || engine.activeMode == .pomodoro { list.append(("⌃⌥B", "休憩へ")) }
-            return list
+            list.append((toggle, engine.isPaused ? "再開" : "一時停止"))
+            if engine.activeMode == .flow || engine.activeMode == .pomodoro { list.append((takeBreak, "休憩へ")) }
         case .breakTime:
-            return [("⌃⌥P", engine.isPaused ? "再開" : "一時停止")]
+            list.append((toggle, engine.isPaused ? "再開" : "一時停止"))
         }
+        if list.count < 2 { list.append(("Space", "パネルへ")) }
+        return list
     }
 
     @ViewBuilder
@@ -184,7 +190,7 @@ struct DashboardPage: View {
         let items = hints
         if !items.isEmpty {
             HStack(spacing: 14) {
-                ForEach(items, id: \.keys) { item in
+                ForEach(items, id: \.label) { item in
                     HStack(spacing: 5) {
                         KeyCaps(keys: item.keys)
                         Text(item.label)

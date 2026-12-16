@@ -88,7 +88,7 @@ struct PanelView: View {
                     }
                     .buttonStyle(.plain)
                     .onHover { expandHovered = $0 }
-                    .help("ダッシュボードを開く（パネルはしまわれる）")
+                    .help("ダッシュボードを開く（乗せたまま Space でも）")
                     .accessibilityLabel("ダッシュボードを開く")
                     .allowsHitTesting(armed)
                     .padding(10)
@@ -113,10 +113,15 @@ struct PanelView: View {
                     armed = false
                 }
             }
+            // ボタンが押せる間だけ Space を拾う（Paco の「Space で拡大」#86。離れたら必ず外す）
+            .onChange(of: armed) { _, isArmed in HotKeyManager.shared?.setPanelArmed(isArmed) }
+            .onContinuousHover { phase in
+                if case .active = phase { HotKeyManager.shared?.panelMouseMoved() }
+            }
             // 右クリック: パネル自身から完結できる最小限の導線（テキスト入力なし原則は維持）
             .contextMenu {
                 Button("ダッシュボードを開く") { expand?() }
-                Button("パネルを隠す（⌃⌥T で再表示）") { hidePanel?() }
+                Button("パネルを隠す（\(settings.combo(for: .panel).display) で再表示）") { hidePanel?() }
             }
             .padding(12) // グローのハローが描ける余白（ウィンドウは 220、ガラスは 196）
     }
@@ -214,7 +219,7 @@ struct PanelView: View {
                     }
                     .buttonStyle(.plain)
                     .onHover { pillHovered = $0 }
-                    .help("作業を終えて、この長さの休憩を始める（⌃⌥B）")
+                    .help("作業を終えて、この長さの休憩を始める（\(settings.combo(for: .takeBreak).display)）")
                     .allowsHitTesting(armed)
                 } else {
                     Color.clear.frame(height: 23)
@@ -262,7 +267,7 @@ struct TimerControlsView: View {
                     .help("5分減らす")
                 }
                 CircleButton(symbol: "play.fill", prominent: true, large: large, accessibilityLabel: settings.mode == .timer ? "タイマーを開始" : "作業を開始") { engine.startWork() }
-                    .help(settings.mode == .timer ? "タイマーを開始（⌃⌥P）" : "作業を開始（⌃⌥P）")
+                    .help((settings.mode == .timer ? "タイマーを開始" : "作業を開始") + "（\(settings.combo(for: .toggle).display)）")
                 if settings.mode == .timer && !hideTimerAdjust {
                     CircleButton(symbol: "plus", large: large, accessibilityLabel: "5分増やす") {
                         settings.timerMinutes = min(120, settings.timerMinutes + 5)
@@ -271,18 +276,18 @@ struct TimerControlsView: View {
                     .help("5分増やす")
                 } else if engine.pendingBreakDuration != nil {
                     CircleButton(symbol: "cup.and.saucer.fill", large: large, accessibilityLabel: "貯めた休憩を開始") { engine.startBreak() }
-                        .help("貯めた休憩を開始（⌃⌥B）")
+                        .help("貯めた休憩を開始（\(settings.combo(for: .takeBreak).display)）")
                 }
                 }
             case .work:
                 CircleButton(symbol: "arrow.counterclockwise", large: large, accessibilityLabel: engine.activeMode == .timer ? "タイマーを止める" : "リセット") { engine.reset() }
                     .help(engine.activeMode == .timer ? "タイマーを止める" : "リセット")
                 CircleButton(symbol: engine.isPaused ? "play.fill" : "pause.fill", prominent: true, large: large, accessibilityLabel: engine.isPaused ? "再開" : "一時停止") { engine.togglePause() }
-                    .help(engine.isPaused ? "再開（⌃⌥P）" : "一時停止（⌃⌥P）")
+                    .help((engine.isPaused ? "再開" : "一時停止") + "（\(settings.combo(for: .toggle).display)）")
                 // フロー/ポモドーロだけ、作業を終えて休憩へ進める
                 if engine.activeMode == .flow || engine.activeMode == .pomodoro {
                     CircleButton(symbol: "cup.and.saucer.fill", large: large, accessibilityLabel: "作業を終えて休憩へ") { engine.finishWork() }
-                        .help("作業を終えて休憩へ（貯めた分だけ休める・⌃⌥B）")
+                        .help("作業を終えて休憩へ（貯めた分だけ休める・\(settings.combo(for: .takeBreak).display)）")
                 }
             case .breakTime:
                 CircleButton(symbol: "goforward.plus", large: large, accessibilityLabel: "休憩を5分延長") { engine.extendFiveMinutes() } // +5分（M4）

@@ -66,6 +66,19 @@ final class Settings: ObservableObject {
     @Published var flowMaxMinutes: Int {
         didSet { d.set(flowMaxMinutes, forKey: "flowMaxMinutes") }
     }
+    /// 自分で変えたグローバルショートカット（ShortcutAction.rawValue → KeyCombo）。
+    /// 既定のままの操作はここに入れない（既定が将来変わっても追従できるように）
+    @Published private(set) var customShortcuts: [String: KeyCombo] {
+        didSet { d.set(try? JSONEncoder().encode(customShortcuts), forKey: "shortcuts") }
+    }
+
+    func combo(for action: ShortcutAction) -> KeyCombo {
+        customShortcuts[action.rawValue] ?? action.defaultCombo
+    }
+
+    func setCombo(_ combo: KeyCombo, for action: ShortcutAction) {
+        customShortcuts[action.rawValue] = combo == action.defaultCombo ? nil : combo
+    }
 
     private init() {
         let d = UserDefaults.standard
@@ -99,6 +112,12 @@ final class Settings: ObservableObject {
         timerMinutes = clampedMigrating("timerMinutes", legacy: "simpleTimerMinutes", 5...120, default: 10)
         let fm = d.integer(forKey: "flowMaxMinutes")
         flowMaxMinutes = (30...180).contains(fm) ? fm : 0 // 0 = なし（デフォルト）
+        if let data = d.data(forKey: "shortcuts"),
+           let saved = try? JSONDecoder().decode([String: KeyCombo].self, from: data) {
+            customShortcuts = saved.filter { ShortcutAction(rawValue: $0.key) != nil }
+        } else {
+            customShortcuts = [:]
+        }
 
         func clampedMigrating(_ key: String, legacy: String, _ range: ClosedRange<Int>, default def: Int) -> Int {
             let source = d.object(forKey: key) == nil ? legacy : key

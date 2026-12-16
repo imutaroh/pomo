@@ -235,13 +235,33 @@ struct SettingsPage: View {
         VStack(alignment: .leading, spacing: 12) {
             sectionLabel("ショートカット")
             VStack(alignment: .leading, spacing: 14) {
-                shortcutRow("開始 / 一時停止", keys: "⌃⌥P", note: "どのアプリにいても効く")
-                shortcutRow("作業を終えて休憩へ", keys: "⌃⌥B", note: "貯めた休憩もこれで受け取れる")
-                shortcutRow("パネルを表示 / 隠す", keys: "⌃⌥T", note: "どのアプリにいても効く")
+                ForEach(ShortcutAction.allCases) { action in
+                    editableShortcutRow(action)
+                }
+                Text("組み合わせを押すと変えられます。⌃ ⌥ ⌘ のどれかと一緒に押してください。")
+                    .pomoFont(11)
+                    .foregroundStyle(Tokens.sumiTertiary)
+                Divider().overlay(Color.white)
+                shortcutRow("パネル ⇄ ウィンドウ", keys: "Space", note: "パネルに乗せて / タイマー画面で")
                 shortcutRow("タイマー / 設定", keys: "⌘1〜2", note: "母艦ウィンドウを開く")
                 shortcutRow("ウィンドウを閉じる", keys: "⌘W", note: "パネルも出さず、すべてしまう")
             }
             .pomoCard()
+        }
+    }
+
+    private func editableShortcutRow(_ action: ShortcutAction) -> some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(action.title)
+                    .pomoFont(13)
+                    .foregroundStyle(Tokens.sumi)
+                Text(action.note)
+                    .pomoFont(11)
+                    .foregroundStyle(Tokens.sumiTertiary)
+            }
+            Spacer()
+            ShortcutRecorder(action: action)
         }
     }
 

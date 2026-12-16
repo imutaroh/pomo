@@ -40,9 +40,30 @@ final class MainWindowController: NSObject, NSWindowDelegate {
     /// 「パネルに戻る」意図で閉じるときだけ true（赤バツ/⌘W との意図分離）
     private var showPanelOnClose = false
 
+    /// タイマー画面で Space を押すとパネルへ戻る（パネル上の Space で開くのと対になる #86）
+    private var spaceMonitor: Any?
+
     init(engine: TimerEngine, panelController: PanelController) {
         self.engine = engine
         self.panelController = panelController
+        super.init()
+        spaceMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard let self else { return event }
+            return self.handleSpace(event) ? nil : event
+        }
+    }
+
+    /// 母艦が前面でタイマー画面を出していて、修飾キーなしの Space なら、パネルへ戻る。
+    /// 設定ページ（トグルやピッカーが Space を使う）とキー記録中は横取りしない
+    private func handleSpace(_ event: NSEvent) -> Bool {
+        guard event.keyCode == 49,
+              let window, event.window === window, window.isKeyWindow,
+              state.selection == .dashboard,
+              !HotKeyStatus.shared.suspended,
+              event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty
+        else { return false }
+        shrinkToPanel()
+        return true
     }
 
     func show(page: SidebarItem? = nil) {

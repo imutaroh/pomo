@@ -92,6 +92,16 @@ enum SelfTest {
         check(engine.timeString == "10:00", "一時停止中も休憩を5分延長できる")
         engine.reset()
 
+        // ショートカット（#86）: 既定の表示、変更の保存、既定へ戻すと保存から消えること
+        let savedBreakCombo = settings.combo(for: .takeBreak)
+        check(ShortcutAction.toggle.defaultCombo.display == "⌃⌥P", "既定の開始ショートカットは ⌃⌥P と表示する")
+        let custom = KeyCombo(keyCode: 11, modifiers: UInt32(256 | 512), key: "B") // ⇧⌘B
+        settings.setCombo(custom, for: .takeBreak)
+        check(settings.combo(for: .takeBreak).display == "⇧⌘B", "変えたショートカットを ⌃⌥⇧⌘ の順で表示する")
+        settings.setCombo(ShortcutAction.takeBreak.defaultCombo, for: .takeBreak)
+        check(settings.customShortcuts[ShortcutAction.takeBreak.rawValue] == nil, "既定に戻すと保存から消える")
+        settings.setCombo(savedBreakCombo, for: .takeBreak)
+
         print(failures == 0 ? "ALL PASS ✅" : "\(failures) FAILED ❌")
         exit(failures == 0 ? 0 : 1)
     }
