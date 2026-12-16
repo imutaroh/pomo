@@ -197,6 +197,9 @@ struct BreakOverlayView: View {
 
 
                     HStack(spacing: 14) {
+                        PillButton(label: "−5分") { engine.shortenFiveMinutes() }
+                            .disabled(!engine.canShortenBreak)
+                            .opacity(engine.canShortenBreak ? 1 : 0.35)
                         PillButton(label: "+5分") { engine.extendFiveMinutes() }
                         PillButton(label: "小さく", action: onCollapse)
                         PillButton(label: "スキップ") { engine.skipBreak() }

@@ -223,6 +223,37 @@ final class TimerEngine: ObservableObject {
         refresh()
     }
 
+    /// 休憩を5分縮める（#86。Nani の「結果のあとにボタン1つで調整」に倣い、+5分と対にする）。
+    /// 残りは最低1分残す（0にすると縮めた瞬間に休憩が終わり、押した結果が見えないため）。残り1分以下なら何もしない
+    func shortenFiveMinutes() {
+        guard phase == .breakTime else { return }
+        let remaining: TimeInterval
+        if let endDate {
+            remaining = endDate.timeIntervalSinceNow
+        } else if let pausedRemaining {
+            remaining = pausedRemaining
+        } else {
+            return
+        }
+        guard remaining > 60 else { return }
+        let cut = min(300, remaining - 60)
+        if let endDate {
+            self.endDate = endDate.addingTimeInterval(-cut)
+        } else if let pausedRemaining {
+            self.pausedRemaining = pausedRemaining - cut
+        }
+        countdownTotal = max(1, countdownTotal - cut)
+        refresh()
+    }
+
+    /// 縮められるか（残りが1分を超えているか）。ボタンの出し分け用
+    var canShortenBreak: Bool {
+        guard phase == .breakTime else { return false }
+        if let endDate { return endDate.timeIntervalSinceNow > 60 }
+        if let pausedRemaining { return pausedRemaining > 60 }
+        return false
+    }
+
     func reset(file: StaticString = #fileID, line: UInt = #line) {
         Self.log.info("reset phase=\(String(describing: self.phase), privacy: .public) from \(file, privacy: .public):\(line)")
         pendingBreakDuration = nil

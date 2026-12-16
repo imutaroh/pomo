@@ -24,6 +24,8 @@ enum SidebarItem: String, CaseIterable, Identifiable {
 @MainActor
 final class MainWindowState: ObservableObject {
     @Published var selection: SidebarItem = .dashboard
+    /// はじめのガイドを出している間だけ true（ページとフッターの代わりに OnboardingView を出す）
+    @Published var onboarding = false
 }
 
 /// 母艦ウィンドウ。メニューバーに潜らずタイマー操作と設定ができる「Quiet の家」。
@@ -59,6 +61,7 @@ final class MainWindowController: NSObject, NSWindowDelegate {
         guard event.keyCode == 49,
               let window, event.window === window, window.isKeyWindow,
               state.selection == .dashboard,
+              !state.onboarding,
               !HotKeyStatus.shared.suspended,
               event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty
         else { return false }
@@ -74,6 +77,10 @@ final class MainWindowController: NSObject, NSWindowDelegate {
             let host = NSHostingController(
                 rootView: MainWindowView(engine: engine, state: state, shrinkToPanel: { [weak self] in
                     self?.shrinkToPanel()
+                }, finishOnboarding: { [weak self] in
+                    self?.finishOnboarding()
+                }, replayOnboarding: { [weak self] in
+                    self?.showOnboarding()
                 })
             )
             let w = NSWindow(contentViewController: host)
@@ -107,6 +114,22 @@ final class MainWindowController: NSObject, NSWindowDelegate {
         window?.makeKeyAndOrderFront(nil)
         panelController.hide()
     }
+
+    /// はじめのガイドを出す（初回起動と、設定の「もう一度」から）
+    func showOnboarding() {
+        state.onboarding = true
+        HotKeyStatus.shared.onboarding = true
+        show(page: .dashboard)
+    }
+
+    /// ガイドを終える。途中で閉じた・スキップした場合も「見た」扱いにして、次の起動で繰り返さない
+    func finishOnboarding() {
+        UserDefaults.standard.set(true, forKey: Self.onboardingKey)
+        HotKeyStatus.shared.onboarding = false
+        withAnimation(.easeOut(duration: 0.3)) { state.onboarding = false }
+    }
+
+    static let onboardingKey = "onboarding.keys.v1"
 
     /// 「パネルに戻る」/フォーカスモード用: 母艦を閉じてパネルを出す（明示的なパネル導線）
     func shrinkToPanel() {
@@ -143,6 +166,7 @@ final class MainWindowController: NSObject, NSWindowDelegate {
     // MARK: - 閉じ方の意図分離（Issue #39）
 
     func windowWillClose(_ notification: Notification) {
+        if state.onboarding { finishOnboarding() }
         handOverPositionToPanel()
         // 赤バツ/⌘W はすべてしまう。「パネルに戻る」経由のときだけパネルを出す
         if showPanelOnClose {
@@ -167,13 +191,20 @@ struct MainWindowView: View {
     @ObservedObject var engine: TimerEngine
     @ObservedObject var state: MainWindowState
     var shrinkToPanel: () -> Void
+    var finishOnboarding: () -> Void
+    var replayOnboarding: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
             // fullSizeContentView なので中身が窓の一番上から始まる。トラフィックライトに被らせない
             Color.clear.frame(height: 32)
-            page
-            footer
+            if state.onboarding {
+                OnboardingView(finish: finishOnboarding)
+                    .transition(.opacity)
+            } else {
+                page
+                footer
+            }
         }
         .frame(minWidth: 420, minHeight: 540)
         .background(Tokens.canvas)
@@ -203,7 +234,7 @@ struct MainWindowView: View {
                 shrinkToPanel: shrinkToPanel
             )
         case .settings:
-            SettingsPage(engine: engine, back: { select(.dashboard) })
+            SettingsPage(engine: engine, back: { select(.dashboard) }, replayOnboarding: replayOnboarding)
         }
     }
 

@@ -92,6 +92,14 @@ enum SelfTest {
         check(engine.timeString == "10:00", "一時停止中も休憩を5分延長できる")
         engine.reset()
 
+        engine.startBreak(duration: 600)
+        engine.shortenFiveMinutes()
+        check(engine.timeString == "05:00", "休憩を5分縮められる")
+        engine.shortenFiveMinutes()
+        check(engine.timeString == "01:00", "縮めても残り1分は残す")
+        check(!engine.canShortenBreak, "残り1分では縮められない")
+        engine.reset()
+
         // ショートカット（#86）: 既定の表示、変更の保存、既定へ戻すと保存から消えること
         let savedBreakCombo = settings.combo(for: .takeBreak)
         check(ShortcutAction.toggle.defaultCombo.display == "⌃⌥P", "既定の開始ショートカットは ⌃⌥P と表示する")

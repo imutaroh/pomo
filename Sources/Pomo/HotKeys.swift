@@ -69,6 +69,12 @@ final class HotKeyManager {
     }
 
     private func handle(_ id: UInt32) {
+        if HotKeyStatus.shared.onboarding {
+            if let action = ShortcutAction.allCases.first(where: { $0.hotKeyID == id }) {
+                HotKeyStatus.shared.pressed.send(action)
+            }
+            return
+        }
         switch id {
         case ShortcutAction.toggle.hotKeyID: engine.togglePause()
         case ShortcutAction.panel.hotKeyID: panelController.toggleVisibility()

@@ -103,6 +103,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
                 menu.addItem(item("リセット", #selector(resetTimer)))
             }
         case .breakTime:
+            menu.addItem(item("−5分", #selector(shortenBreak)))
             menu.addItem(item("+5分延長", #selector(extendBreak)))
             menu.addItem(item("休憩をスキップ", #selector(skipBreak)))
             menu.addItem(item(engine.isPaused ? "再開" : "一時停止", #selector(togglePause), key: "p"))
@@ -160,6 +161,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     @objc private func finishWork() { engine.finishWork() }
     @objc private func resetTimer() { engine.reset() }
     @objc private func extendBreak() { engine.extendFiveMinutes() }
+    @objc private func shortenBreak() { engine.shortenFiveMinutes() }
     @objc private func skipBreak() { engine.skipBreak() }
     @objc private func expandBreak() { breakOverlay.expand() }
     @objc private func togglePanel() { panelController.toggleVisibility() }

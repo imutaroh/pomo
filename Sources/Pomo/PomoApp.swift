@@ -52,9 +52,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         // 初回起動: メニューバーだけだと存在に気づけないので、母艦ウィンドウを開いて全体像を見せる。
         // 一度だけ（didOnboard）。母艦を開くとパネルはしまわれ、閉じれば戻る（排他切替）。
-        if !UserDefaults.standard.bool(forKey: "didOnboard") {
+        // #86 からは、本物のキーを押して覚える「はじめのガイド」を出す。キーが増えた版なので、
+        // 既存ユーザーにも一度だけ出す（didOnboard ではなく別のキーで判定）
+        if !UserDefaults.standard.bool(forKey: MainWindowController.onboardingKey) {
             UserDefaults.standard.set(true, forKey: "didOnboard")
-            mainWindow.show()
+            mainWindow.showOnboarding()
         }
     }
 

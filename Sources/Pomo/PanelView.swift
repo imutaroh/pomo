@@ -252,7 +252,8 @@ struct TimerControlsView: View {
     var hideTimerAdjust = false
 
     var body: some View {
-        HStack(spacing: large ? 18 : 14) {
+        // 休憩中だけ4つ並ぶので、パネル（幅196）では間を詰める
+        HStack(spacing: large ? 18 : (engine.phase == .breakTime ? 8 : 14)) {
             switch engine.phase {
             case .idle:
                 if settings.mode == .clock {
@@ -290,6 +291,10 @@ struct TimerControlsView: View {
                         .help("作業を終えて休憩へ（貯めた分だけ休める・\(settings.combo(for: .takeBreak).display)）")
                 }
             case .breakTime:
+                CircleButton(symbol: "gobackward.minus", large: large, accessibilityLabel: "休憩を5分縮める") { engine.shortenFiveMinutes() }
+                    .help("休憩を5分縮める")
+                    .disabled(!engine.canShortenBreak)
+                    .opacity(engine.canShortenBreak ? 1 : 0.35)
                 CircleButton(symbol: "goforward.plus", large: large, accessibilityLabel: "休憩を5分延長") { engine.extendFiveMinutes() } // +5分（M4）
                     .help("休憩を5分延長")
                 CircleButton(symbol: engine.isPaused ? "play.fill" : "pause.fill", prominent: true, large: large, accessibilityLabel: engine.isPaused ? "再開" : "一時停止") { engine.togglePause() }

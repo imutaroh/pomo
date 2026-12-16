@@ -130,6 +130,10 @@ struct SelectChip: View {
 /// キーキャップ風の表示（Paco の「編集 ⌘ E」の形）。"⌃⌥P" は ⌃・⌥・P の3つに分けて並べる
 struct KeyCaps: View {
     let keys: String
+    /// オンボーディングで大きく見せるときの倍率
+    var scale: CGFloat = 1
+    /// 押されたときに空色で塗る（オンボーディングの手応え）
+    var lit = false
 
     /// 修飾キーは1文字ずつ、それ以外はひとまとまりにする（"⌘1〜2" → ["⌘", "1〜2"]）
     private var parts: [String] {
@@ -147,21 +151,22 @@ struct KeyCaps: View {
     }
 
     var body: some View {
-        HStack(spacing: 3) {
+        HStack(spacing: 3 * scale) {
             ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
                 Text(part)
-                    .font(.system(size: 11, weight: .semibold, design: .rounded))
-                    .foregroundStyle(Tokens.sumiSecondary)
-                    .frame(minWidth: 20, minHeight: 20)
-                    .padding(.horizontal, part.count > 1 ? 5 : 0)
+                    .font(.system(size: 11 * scale, weight: .semibold, design: .rounded))
+                    .foregroundStyle(lit ? Color.white : Tokens.sumiSecondary)
+                    .frame(minWidth: 20 * scale, minHeight: 20 * scale)
+                    .padding(.horizontal, part.count > 1 ? 5 * scale : 0)
                     .background(
-                        RoundedRectangle(cornerRadius: Tokens.radiusChip, style: .continuous)
-                            .fill(Color.white)
+                        RoundedRectangle(cornerRadius: Tokens.radiusChip * scale, style: .continuous)
+                            .fill(lit ? AnyShapeStyle(Tokens.kohakuDeep) : AnyShapeStyle(Color.white))
                     )
                     .overlay(
-                        RoundedRectangle(cornerRadius: Tokens.radiusChip, style: .continuous)
-                            .strokeBorder(Tokens.line, lineWidth: 1)
+                        RoundedRectangle(cornerRadius: Tokens.radiusChip * scale, style: .continuous)
+                            .strokeBorder(lit ? Color.clear : Tokens.line, lineWidth: 1)
                     )
+                    .shadow(color: .black.opacity(scale > 1 && !lit ? 0.06 : 0), radius: 0, y: 2 * scale / 2)
             }
         }
         .accessibilityElement(children: .ignore)

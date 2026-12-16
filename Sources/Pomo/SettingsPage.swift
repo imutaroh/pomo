@@ -11,10 +11,12 @@ struct SettingsPage: View {
     @State private var loginNote: String?
     /// ダッシュボードへ戻る（母艦はサイドバーを持たないので、戻り道はページ側が抱える）
     private let back: () -> Void
+    private let replayOnboarding: () -> Void
 
-    init(engine: TimerEngine, back: @escaping () -> Void) {
+    init(engine: TimerEngine, back: @escaping () -> Void, replayOnboarding: @escaping () -> Void) {
         self.engine = engine
         self.back = back
+        self.replayOnboarding = replayOnboarding
     }
 
     var body: some View {
@@ -208,6 +210,13 @@ struct SettingsPage: View {
             VStack(alignment: .leading, spacing: 14) {
                 ForEach(ShortcutAction.allCases) { action in
                     editableShortcutRow(action)
+                }
+                HStack {
+                    Text("はじめのガイド")
+                        .pomoFont(13)
+                        .foregroundStyle(Tokens.sumi)
+                    Spacer()
+                    InlineLink(title: "もう一度", symbol: "play.fill", action: replayOnboarding)
                 }
                 Divider().overlay(Color.white)
                 shortcutRow("パネル ⇄ ウィンドウ", keys: "Space", note: "")

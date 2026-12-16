@@ -1,5 +1,6 @@
 import AppKit
 import Carbon.HIToolbox
+import Combine
 import SwiftUI
 
 /// 自分で変えられるグローバルショートカット（#86）。
@@ -219,4 +220,8 @@ final class HotKeyStatus: ObservableObject {
     @Published var failed: Set<ShortcutAction> = []
     /// 設定ページでキーを記録している間だけ true。HotKeyManager はこの間すべての登録を外す
     @Published var suspended = false
+    /// オンボーディング中だけ true。この間ホットキーはタイマーやパネルを動かさず、pressed に流すだけ
+    /// （練習で押したキーで本当に休憩が始まったりパネルが消えたりしないように）
+    @Published var onboarding = false
+    let pressed = PassthroughSubject<ShortcutAction, Never>()
 }
