@@ -54,47 +54,6 @@ func sectionEyebrow(_ text: String, symbol: String = "sparkle") -> some View {
     .accessibilityElement(children: .combine)
 }
 
-/// 空色の丸に白抜きの番号（Paco の複数貼り付けの番号バッジの形）
-struct NumberBadge: View {
-    let number: Int
-
-    var body: some View {
-        Text("\(number)")
-            .font(.system(size: 11, weight: .bold, design: .rounded))
-            .foregroundStyle(.white)
-            .frame(width: 20, height: 20)
-            .background(Circle().fill(Tokens.kohakuDeep))
-            .accessibilityHidden(true)
-    }
-}
-
-/// 番号つきのぶら下げ行。番号バッジを左に置き、見出しと本文はその右で左端を揃える
-struct NumberedRow: View {
-    let number: Int
-    let title: String
-    let detail: String
-    var last = false
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            NumberBadge(number: number)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title)
-                    .pomoFont(13, weight: .bold)
-                    .foregroundStyle(Tokens.sumi)
-                Text(detail)
-                    .pomoFont(12)
-                    .foregroundStyle(Tokens.sumiSecondary)
-                    .lineSpacing(2)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.bottom, last ? 0 : 14)
-        .accessibilityElement(children: .combine)
-    }
-}
-
 /// 母艦の小さなカプセルボタン（フッター・各ページのヘッダーで共用）。
 /// 淡いグレーの地に濃いグレーの文字（Paco の「すべての機能を見る →」の形）
 struct InlineLink: View {
@@ -172,7 +131,7 @@ struct SelectChip: View {
 struct KeyCaps: View {
     let keys: String
 
-    /// 修飾キーは1文字ずつ、それ以外はひとまとまりにする（"⌘1〜4" → ["⌘", "1〜4"]）
+    /// 修飾キーは1文字ずつ、それ以外はひとまとまりにする（"⌘1〜2" → ["⌘", "1〜2"]）
     private var parts: [String] {
         var result: [String] = []
         var rest = ""

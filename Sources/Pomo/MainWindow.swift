@@ -2,10 +2,11 @@ import AppKit
 import Combine
 import SwiftUI
 
-/// 母艦の3ページ。サイドバーは廃止し、フッターのリンクと ⌘1〜3 で行き来する
+/// 母艦の2ページ（タイマー・設定）。フッターのリンクと ⌘1〜2 で行き来する。
+/// 「願い」「仕組み」は #86 で廃止し、説明はホームページ（quiet.imutaro.com）に任せる
 /// （型名は AppMenu / PomoApp / MenuBarController からの参照互換のため据え置き）。
 enum SidebarItem: String, CaseIterable, Identifiable {
-    case dashboard, settings, philosophy, mechanism
+    case dashboard, settings
     var id: String { rawValue }
 
     /// ページの名前（メニューの項目名と揃える）
@@ -13,18 +14,11 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         switch self {
         case .dashboard: return "タイマー"
         case .settings: return "設定"
-        case .philosophy: return "願い"
-        case .mechanism: return "フロータイマーとは"
         }
     }
 
-    /// フッターの細いリンクに出す短い名前（420 幅に3つ並ぶので、ページ名より詰める）
-    var footerLabel: String {
-        switch self {
-        case .mechanism: return "仕組み"
-        default: return title
-        }
-    }
+    /// フッターのリンクに出す名前
+    var footerLabel: String { title }
 }
 
 @MainActor
@@ -189,10 +183,6 @@ struct MainWindowView: View {
             )
         case .settings:
             SettingsPage(engine: engine, back: { select(.dashboard) })
-        case .philosophy:
-            PhilosophyPage(back: { select(.dashboard) })
-        case .mechanism:
-            MechanismPage(back: { select(.dashboard) })
         }
     }
 
@@ -201,8 +191,11 @@ struct MainWindowView: View {
         VStack(spacing: 0) {
             HStack(spacing: 6) {
                 footerLink(.settings)
-                footerLink(.philosophy)
-                footerLink(.mechanism)
+                // 思想や仕組みの説明はアプリに置かず、ホームページへ渡す（#86。アプリは道具に徹する）
+                InlineLink(title: "Quiet のこと", symbol: "arrow.up.right") {
+                    if let url = URL(string: "https://quiet.imutaro.com/") { NSWorkspace.shared.open(url) }
+                }
+                .help("ホームページをブラウザで開く")
                 Spacer(minLength: 12)
                 KeyCaps(keys: "⌃⌥T")
                     .help("パネルを表示 / 隠す（どのアプリにいても効く）")
