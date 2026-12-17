@@ -7,7 +7,7 @@
 <meta name="description" content="鳴るベルも、積み上がる記録も、「今日は何分できた？」もない。Quiet は Mac の画面に静かに浮かぶフロータイマーです。無料・オープンソース・ローカル完結。">
 <link rel="canonical" href="https://quiet.imutaro.com/">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#fafbfc">
+<meta name="theme-color" content="#fcfeff">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Quiet — ノイズを消したタイマー for Mac">
 <meta property="og:description" content="集中のノイズを、ひとつずつ消した。残ったのは、いまの時間だけ。Mac の画面に静かに浮かぶ、無料のフロータイマー。">
@@ -18,9 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+JP:wght@400;500;700&family=Playfair+Display:wght@700&family=Zen+Old+Mincho:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -37,647 +35,270 @@
 }
 </script>
 <style>
-:root {
-  color-scheme: light;
-  --color-bg: #fafbfc;
-  --color-ink: #1a2330;
-  --color-sub: #5b6572;
-  --color-accent: #0087a8;
-  --color-accent-bright: #00add8;
-  --color-line: #e3e8ed;
-  --color-code-bg: #f0f3f6;
-  /* アプリ本体の Tokens.kohakuText / kohakuDeep と同値。12〜14px のアクセント文字で AA を確保する */
-  --color-accent-text: #005f77;
-  --color-accent-deep: #00708c;
-  --color-surface: #ffffff;
+/* ===== hero ===== */
+.hero { text-align: center; padding-top: 56px; padding-bottom: 24px; }
+.hero h1 { font-size: clamp(2.5rem, 7vw, 4.6rem); line-height: 1.12; margin: 22px 0 18px; }
+.hero .lead { color: var(--sub); font-size: clamp(1rem, 2.2vw, 1.15rem); font-weight: 600; }
+.hero .req { margin-top: 10px; color: var(--mute); font-size: 13px; font-weight: 600; }
 
-  --font-serif-stack: "Playfair Display", "Zen Old Mincho", serif;
-  --font-body: "IBM Plex Sans JP", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+.desk { position: relative; margin: 44px auto 0; max-width: 880px; height: 440px; border-radius: 26px; background: linear-gradient(180deg, #eaf7ff 0%, #f6fbfe 100%); overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
+.desk-win { position: absolute; left: 6%; top: 9%; width: 60%; bottom: 0; border-radius: 14px 14px 0 0; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 20px 40px -24px rgba(8,13,18,.25); padding: 44px 32px 0; text-align: left; }
+.desk-win::before { content: ""; position: absolute; left: 16px; top: 16px; width: 44px; height: 10px; background: radial-gradient(circle at 5px 5px, #ff5f57 4.5px, transparent 5px), radial-gradient(circle at 22px 5px, #febc2e 4.5px, transparent 5px), radial-gradient(circle at 39px 5px, #28c840 4.5px, transparent 5px); }
+.desk-win i { display: block; height: 9px; border-radius: 5px; background: var(--gray); margin: 0 0 15px; }
+.desk-win i.h { height: 14px; width: 42%; background: #dfe6ea; margin-bottom: 22px; }
 
-  --fs-caption: 12px;
-  --fs-meta: 13px;
-  --fs-ui: 14px;
-  --fs-body: 16px;
-  --fs-lead: 1.05rem;
-  --fs-h2: 2.2rem;
-  --fs-number: 3rem;
+/* the panel (shared look: hero, stage, model) */
+.panel { position: relative; width: 236px; padding: 14px 16px 14px; border-radius: var(--r-panel); background: rgba(255,255,255,.78); backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6); box-shadow: var(--shadow-panel), inset 0 0 0 1px rgba(255,255,255,.7); text-align: left; transition: opacity .35s ease, transform .35s ease; }
+.p-bar { height: 4px; border-radius: 2px; background: var(--sky); overflow: hidden; }
+.p-bar b { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 2px; transition: width .6s linear; }
+.p-bar.is-idle b { width: 0 !important; }
+.p-mid { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding-top: 10px; }
+.p-label { font-size: 11px; font-weight: 800; color: var(--sub); letter-spacing: .04em; transition: opacity .25s; }
+.p-time { font-family: var(--round); font-variant-numeric: tabular-nums; font-weight: 800; font-size: 44px; line-height: 1.05; letter-spacing: -.02em; }
+.p-detail { font-size: 12px; color: var(--sub); font-weight: 700; }
+.p-detail:empty { display: none; }
+.p-pill { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; padding: 3px 10px 3px 8px; border: 0; border-radius: 999px; background: var(--sky); color: var(--accent-ink); font-family: var(--round); font-variant-numeric: tabular-nums; font-weight: 800; font-size: 12.5px; cursor: default; }
+.p-pill svg { width: 13px; height: 13px; }
+.p-pill[hidden] { display: none; }
+.p-controls { display: flex; gap: 8px; justify-content: center; margin-top: 12px; transition: opacity .25s, max-height .3s; max-height: 60px; }
+.panel.hide-label .p-label { opacity: 0; }
+.panel.hide-controls .p-controls { opacity: 0; max-height: 0; margin-top: 0; overflow: hidden; pointer-events: none; }
+.cbtn { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--gray); color: var(--btn); display: inline-grid; place-items: center; cursor: pointer; transition: transform .15s, opacity .2s; }
+.cbtn svg { width: 15px; height: 15px; }
+.cbtn.pro { background: var(--ink); color: #fff; width: 44px; height: 44px; }
+.panel:not(.is-armed) .cbtn, .panel:not(.is-armed) button.p-pill { opacity: .45; pointer-events: none; }
+.panel.is-focus { opacity: .38; }
+.panel.is-focus:hover { opacity: 1; }
 
-  --radius: 4px;
-  --radius-card: 8px;
-  --radius-panel: 18px;
-  --space-section: 128px;
-  --gutter: 32px;
-  --shadow-float: 0 24px 48px -32px rgba(26, 35, 48, 0.28);
-  --ease: cubic-bezier(.2, .7, .2, 1);
-  --ease-ink: cubic-bezier(.6, 0, .2, 1);
-}
-@media (max-width: 640px) {
-  :root { --space-section: 80px; --gutter: 16px; }
+/* hero panel + window */
+.desk .panel { position: absolute; right: 7%; top: 13%; }
+.desk.is-running .panel { opacity: .9; }
+.desk.is-hidden .panel { opacity: 0; transform: translateY(-8px) scale(.97); pointer-events: none; }
+.desk.is-big .panel { opacity: 0; transform: scale(1.4); pointer-events: none; }
+.qw { position: absolute; right: 7%; top: 7%; width: 300px; height: 380px; border-radius: 16px; background: var(--bg); box-shadow: 0 0 0 1px var(--line), 0 30px 60px -20px rgba(8,13,18,.35); display: flex; flex-direction: column; align-items: center; padding: 34px 20px 18px; opacity: 0; transform: scale(.6); transform-origin: top right; pointer-events: none; transition: opacity .3s ease, transform .35s cubic-bezier(.2,.8,.2,1.1); }
+.qw::before { content: ""; position: absolute; left: 12px; top: 12px; width: 40px; height: 9px; background: radial-gradient(circle at 4.5px 4.5px, #ff5f57 4px, transparent 4.5px), radial-gradient(circle at 20px 4.5px, #febc2e 4px, transparent 4.5px), radial-gradient(circle at 35.5px 4.5px, #28c840 4px, transparent 4.5px); }
+.desk.is-big .qw { opacity: 1; transform: none; pointer-events: auto; }
+.qw-status { font-size: 12px; font-weight: 800; color: var(--accent-ink); background: var(--sky); padding: 3px 10px; border-radius: 999px; }
+.qw-ring { position: relative; width: 190px; height: 190px; margin: 18px 0 14px; }
+.qw-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.qw-ring circle { fill: none; stroke-width: 10; }
+.qw-ring .tr { stroke: var(--sky); }
+.qw-ring .pr { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .6s linear; }
+.qw-ring .in { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.qw-time { font-family: var(--round); font-variant-numeric: tabular-nums; font-weight: 800; font-size: 40px; line-height: 1; }
+.qw-sub { margin-top: 6px; font-size: 12px; font-weight: 800; color: var(--accent-ink); font-family: var(--round); font-variant-numeric: tabular-nums; }
+.qw-hint { margin-top: auto; font-size: 12px; color: var(--mute); font-weight: 700; }
+.desk-note { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); font-size: 12px; color: var(--mute); font-weight: 700; white-space: nowrap; opacity: 0; transition: opacity .3s; }
+.desk.is-hidden .desk-note.n-hidden { opacity: 1; }
+
+.keys-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 22px auto 0; max-width: 880px; }
+.key { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px 8px 10px; border: 0; border-radius: 14px; background: var(--gray); cursor: pointer; font-weight: 800; font-size: 14px; color: var(--btn); transition: background .15s, transform .12s; }
+.key:hover { background: #e4e9ec; }
+.key .caps { display: inline-flex; gap: 3px; }
+.key kbd { font-size: 13px; min-width: 26px; height: 26px; transition: background .15s, color .15s, box-shadow .15s, transform .12s; }
+.key.is-lit kbd { background: var(--accent); color: #fff; box-shadow: inset 0 -2px 0 #0086d6, 0 0 0 1px #0086d6; transform: translateY(1px); }
+.key.is-lit { transform: scale(.98); }
+.keys-note { margin-top: 12px; font-size: 13px; color: var(--mute); font-weight: 600; text-align: center; }
+@media (max-width: 720px) {
+  .desk { height: 400px; border-radius: 20px; }
+  .desk-win { left: 5%; width: 84%; top: 46%; padding: 38px 20px 0; }
+  .desk .panel { right: 50%; transform: translateX(50%); top: 7%; }
+  .desk.is-hidden .panel { transform: translateX(50%) translateY(-8px) scale(.97); }
+  .desk.is-big .panel { transform: translateX(50%) scale(1.3); }
+  .qw { right: 50%; top: 4%; height: 360px; width: 270px; transform-origin: top center; transform: translateX(50%) scale(.6); }
+  .desk.is-big .qw { transform: translateX(50%); }
 }
 
-*, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
-body {
-  margin: 0;
-  background: var(--color-bg);
-  color: var(--color-ink);
-  font-family: var(--font-body);
-  font-size: var(--fs-body);
-  line-height: 1.85;
-  letter-spacing: 0.02em;
-  -webkit-font-smoothing: antialiased;
+/* ===== sections ===== */
+.sec { padding-top: 104px; }
+.sec-head { max-width: 640px; margin-bottom: 40px; }
+.sec-head.c { margin-left: auto; margin-right: auto; text-align: center; }
+.sec-head h2 { font-size: clamp(1.8rem, 4.2vw, 2.6rem); line-height: 1.25; margin: 12px 0 14px; }
+.sec-head .lead { color: var(--sub); font-size: 16px; font-weight: 500; }
+.sec-head .lead strong { color: var(--ink); }
+.two { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+@media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+.card { background: var(--sky); border-radius: var(--r-card); padding: 24px; }
+
+/* keyboard */
+.kbd-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 860px) { .kbd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kcard { background: var(--sky); border-radius: var(--r-card); padding: 26px 20px 22px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+.kcard .caps { display: flex; gap: 6px; }
+.kcard kbd { font-size: 22px; min-width: 50px; height: 50px; border-radius: 12px; box-shadow: inset 0 -3px 0 var(--line), 0 0 0 1px #d6e3ea, 0 6px 14px -8px rgba(8,13,18,.25); }
+.kcard kbd.w { min-width: 120px; }
+.kcard .mn { font-family: var(--round); font-weight: 700; font-size: 18px; color: var(--sub); }
+.kcard .mn b { color: var(--accent-ink); font-weight: 900; }
+.kcard h3 { font-size: 17px; }
+.kcard p { font-size: 13.5px; color: var(--sub); line-height: 1.7; }
+.kbd-more { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-top: 14px; }
+@media (max-width: 860px) { .kbd-more { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .kcard { padding: 20px 10px 18px; } .kcard kbd { font-size: 17px; min-width: 38px; height: 38px; border-radius: 10px; } .kcard kbd.w { min-width: 96px; } .kcard .mn { font-size: 15px; } }
+.kbd-more li { list-style: none; background: var(--gray); border-radius: var(--r-card); padding: 18px 20px; font-size: 14px; color: var(--sub); }
+.kbd-more li strong { display: block; color: var(--ink); font-size: 15px; margin-bottom: 4px; }
+.kbd-more { padding: 0; margin-bottom: 0; }
+
+/* erase stage */
+.stage-wrap { border-radius: 26px; background: var(--gray); padding: 14px; }
+.stage-bar { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px 14px; gap: 12px; }
+.stage-count { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; color: var(--btn); }
+.stage-count .dot { width: 8px; height: 8px; border-radius: 50%; background: #ff6b5b; transition: background .3s; }
+.try.is-quiet .stage-count .dot { background: var(--accent); }
+.stage-count .n { font-family: var(--round); font-variant-numeric: tabular-nums; }
+.stage { position: relative; height: 480px; border-radius: 18px; background: var(--bg); overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
+.stage .doc { position: absolute; inset: 40px 18% 0; }
+.stage .doc i { display: block; height: 9px; border-radius: 5px; background: var(--gray); margin-bottom: 16px; opacity: .7; }
+.stage .panel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.noise { position: absolute; width: 196px; padding: 0; border: 0; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 10px 24px -12px rgba(8,13,18,.3); text-align: left; cursor: pointer; overflow: hidden; transition: opacity .45s ease, transform .45s ease, filter .45s ease; }
+.noise:hover { transform: translateY(-2px); }
+.n-tab { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; font-size: 11.5px; font-weight: 800; color: #c2412f; background: #fff1ee; }
+.n-tab .x { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: #ffd9d2; font-size: 12px; }
+.n-body { display: block; padding: 10px 14px 14px; color: var(--ink); }
+.n-row { display: flex; align-items: center; gap: 8px; color: #c2412f; }
+.n-big { display: inline-block; font-family: var(--round); font-weight: 800; font-size: 26px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.n-small { display: block; font-size: 12px; color: var(--sub); font-weight: 600; }
+.n-txt { font-size: 12px; font-weight: 800; color: var(--sub); }
+.n-q { display: block; font-weight: 800; font-size: 17px; }
+.meter { display: block; height: 6px; border-radius: 3px; margin-top: 6px; background: linear-gradient(90deg, #ff8a7a 62%, var(--gray) 62%); }
+.n-chart { display: block; color: #ff8a7a; margin-top: 6px; }
+.noise.is-striking { filter: blur(2px); opacity: .25; transform: scale(.96); }
+.noise.is-striking .st { text-decoration: line-through; }
+.noise.is-gone { opacity: 0; transform: scale(.9); visibility: hidden; pointer-events: none; }
+.n1 { left: 4%; top: 7%; } .n3 { left: 39%; top: 4%; } .n6 { right: 4%; top: 7%; }
+.n2 { left: 4%; bottom: 7%; } .n5 { left: 39%; bottom: 5%; } .n4 { right: 4%; bottom: 7%; width: 220px; }
+.quiet-cap { position: absolute; left: 0; right: 0; bottom: 64px; text-align: center; font-weight: 800; font-size: clamp(1.1rem, 2.6vw, 1.5rem); opacity: 0; transform: translateY(8px); transition: opacity .6s .2s, transform .6s .2s; }
+.quiet-cap em { font-style: normal; color: var(--accent-ink); }
+.try.is-quiet .quiet-cap { opacity: 1; transform: none; }
+.stage-hint { margin: 12px 6px 4px; font-size: 13px; color: var(--sub); font-weight: 600; }
+@media (max-width: 760px) {
+  .stage { height: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 18px 12px; }
+  .stage .doc { display: none; }
+  .stage .panel { position: relative; left: auto; top: auto; transform: none; grid-column: 1 / -1; justify-self: center; margin-bottom: 8px; }
+  .noise { position: relative; inset: auto !important; width: auto !important; }
+  .noise.is-gone { display: none; }
+  .quiet-cap { position: relative; bottom: auto; grid-column: 1 / -1; }
+  .try:not(.is-quiet) .quiet-cap { display: none; }
 }
-code, pre, kbd, .mono { font-family: var(--font-mono); letter-spacing: 0; }
-h1, h2, h3, h4 {
-  font-family: var(--font-serif-stack);
-  font-weight: 700;
-  font-feature-settings: "palt";
-  font-variant-numeric: lining-nums;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-  margin: 0;
-}
-p { margin: 0; }
-a { color: var(--color-accent-text); text-underline-offset: 3px; text-decoration-thickness: 1px; transition: color .15s ease; }
-a:hover { color: var(--color-accent); }
-:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 2px; }
-.btn-primary:focus-visible { outline-color: var(--color-ink); }
-img { max-width: 100%; display: block; }
-button { font: inherit; }
-.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.skip { position: absolute; left: 16px; top: -48px; background: var(--color-surface); border: 1px solid var(--color-line); padding: 6px 12px; z-index: 50; font-size: var(--fs-ui); }
-.skip:focus { top: 12px; }
-.wrap { max-width: calc(1040px + var(--gutter) * 2); margin: 0 auto; padding: 0 var(--gutter); }
+
+/* ledger */
+.ledger { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.ledger li { display: grid; grid-template-columns: minmax(0, .8fr) auto minmax(0, 1.4fr); gap: 20px; align-items: center; background: var(--sky); border-radius: var(--r-card); padding: 20px 24px; }
+.ledger .off { color: var(--mute); font-weight: 700; font-size: 14px; text-decoration: line-through; text-decoration-color: rgba(115,124,132,.6); }
+.ledger .to { color: var(--accent); font-weight: 900; }
+.ledger h3 { font-size: 17px; margin-bottom: 4px; }
+.ledger .on p { color: var(--sub); font-size: 14px; }
+@media (max-width: 720px) { .ledger li { grid-template-columns: 1fr; gap: 6px; } .ledger .to { display: none; } }
+
+/* presence model */
+.model { background: var(--gray); border-radius: 26px; padding: 14px; }
+.model-bar { display: flex; align-items: center; gap: 10px; padding: 2px 6px 12px; font-size: 12px; font-weight: 800; color: var(--sub); }
+.model-bar .dots { display: inline-flex; gap: 6px; }
+.model-bar .dots i { width: 10px; height: 10px; border-radius: 50%; background: #d3dbe0; }
+.model-stage { position: relative; height: 320px; border-radius: 18px; background: #0f1720; overflow: hidden; }
+.model-stage .code { list-style: none; margin: 0; padding: 26px 24px; }
+.model-stage .code li { height: 18px; display: flex; gap: 8px; }
+.model-stage .code i { display: block; height: 8px; border-radius: 4px; width: var(--w); margin-left: calc(var(--i, 0) * 24px); background: #2a3743; }
+.model-stage .code i.k { background: #1f6aa1; }
+.model-stage .panel { position: absolute; right: 18px; top: 18px; }
+.callout { position: absolute; left: 18px; bottom: 16px; font-size: 12px; color: #c6d3dc; font-weight: 600; }
+.callout b { color: #fff; }
+.model-hint { margin: 12px 6px 2px; font-size: 13px; color: var(--sub); font-weight: 600; }
+.legend { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 8px; }
+.legend li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; font-size: 14px; color: var(--sub); transition: background .2s; }
+.legend .dot { width: 8px; height: 8px; border-radius: 50%; background: #cfd8de; }
+.legend .k { font-weight: 800; color: var(--ink); width: 2.6em; }
+.legend li.is-now { background: var(--sky); }
+.legend li.is-now .dot { background: var(--accent); }
+.facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.facts li { display: grid; grid-template-columns: 5em 1fr; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.facts li:last-child { border-bottom: 0; }
+.facts .k { font-size: 12px; font-weight: 800; color: var(--accent-ink); padding-top: 3px; }
+.facts strong { display: block; font-size: 15.5px; font-weight: 800; }
+.facts .v span { display: block; color: var(--sub); font-size: 14px; margin-top: 2px; }
+
+/* flow */
+.calc-tab { font-size: 13px; font-weight: 800; color: var(--accent-ink); margin-bottom: 14px; }
+.calc fieldset { border: 0; padding: 0; margin: 0 0 18px; }
+.calc legend { font-size: 13px; color: var(--sub); font-weight: 700; margin-bottom: 10px; padding: 0; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip input { position: absolute; opacity: 0; pointer-events: none; }
+.chip span { display: inline-block; padding: 7px 16px; border-radius: var(--r-chip); background: var(--surface); font-family: var(--round); font-weight: 800; font-size: 15px; cursor: pointer; color: var(--btn); }
+.chip input:checked + span { background: var(--ink); color: #fff; }
+.chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ctable { width: 100%; border-collapse: collapse; font-family: var(--round); font-variant-numeric: tabular-nums; }
+.ctable th { text-align: left; font-family: var(--sans); font-size: 12px; color: var(--sub); font-weight: 800; padding-bottom: 6px; }
+.ctable td { padding: 10px 0; font-size: 22px; font-weight: 800; border-top: 1px solid rgba(0,111,174,.12); }
+.ctable td.op { font-size: 15px; color: var(--sub); }
+.ctable td.res { color: var(--accent-ink); }
+.ctable tr.ex td { font-size: 26px; }
+.calc-note { margin-top: 14px; font-size: 13px; color: var(--sub); font-weight: 600; }
+.modes { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.modes li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 20px; background: var(--gray); border-radius: var(--r-card); }
+.modes h3 { font-size: 16px; display: flex; align-items: center; gap: 8px; }
+.modes p { color: var(--sub); font-size: 13.5px; margin-top: 2px; }
+.pill { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--ink); color: #fff; }
+.readout { text-align: right; flex: none; }
+.readout .big { display: block; font-family: var(--round); font-variant-numeric: tabular-nums; font-weight: 800; font-size: 24px; line-height: 1.1; }
+.readout .sm { font-size: 11.5px; font-weight: 800; color: var(--sub); font-family: var(--round); }
+.readout .sm.ac { color: var(--accent-ink); }
+
+/* break */
+.schem { background: var(--gray); border-radius: 26px; padding: 22px; }
+.displays { display: flex; gap: 14px; align-items: flex-end; }
+.disp { flex: 1.6; aspect-ratio: 16 / 10; border-radius: 14px; background: var(--sky); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-shadow: 0 0 0 6px #1b232b; }
+.disp.sm { flex: 1; }
+.disp .h { font-size: 12px; font-weight: 800; color: var(--sub); }
+.disp .t { font-family: var(--round); font-variant-numeric: tabular-nums; font-weight: 800; font-size: clamp(26px, 4vw, 40px); line-height: 1.05; }
+.disp.sm .t { font-size: clamp(18px, 2.6vw, 26px); }
+.disp .w { font-size: 11px; color: var(--accent-ink); font-weight: 800; }
+.disp .ps { display: flex; gap: 4px; margin-top: 6px; }
+.disp .ps span { font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--surface); color: var(--btn); }
+.schem-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 26px; }
+.schem-foot p { font-size: 13px; color: var(--sub); font-weight: 600; }
+
+/* overlay */
+.brk-ov { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: rgba(231, 247, 255, .9); backdrop-filter: blur(24px) saturate(1.4); -webkit-backdrop-filter: blur(24px) saturate(1.4); opacity: 0; transition: opacity .45s ease; text-align: center; padding: 24px; }
+.brk-ov.is-on { opacity: 1; }
+.brk-ov[hidden] { display: none; }
+.o-title { font-weight: 800; font-size: 18px; color: var(--sub); }
+.o-time { font-family: var(--round); font-variant-numeric: tabular-nums; font-weight: 800; font-size: clamp(88px, 18vw, 168px); line-height: 1; letter-spacing: -.03em; }
+.o-worked { font-family: var(--round); font-weight: 800; color: var(--accent-ink); font-size: 16px; }
+.o-bar { width: min(360px, 70vw); height: 6px; border-radius: 3px; background: rgba(0,162,255,.15); overflow: hidden; margin: 18px 0 26px; }
+.o-bar b { display: block; height: 100%; width: 0; background: var(--accent); transition: width .6s linear; }
+.o-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.pill-btn { padding: 10px 20px; border-radius: 999px; border: 0; background: var(--surface); color: var(--btn); font-weight: 800; font-size: 15px; cursor: pointer; box-shadow: 0 0 0 1px var(--line); }
+.pill-btn:hover { background: var(--gray); }
+.pill-btn:disabled { opacity: .4; cursor: default; }
+.o-foot { position: absolute; bottom: 24px; font-size: 12px; color: var(--mute); font-weight: 700; }
+
+/* nothing */
+.keep-list { list-style: none; margin: 0; padding: 0; background: var(--gray); border-radius: var(--r-card); padding: 8px 22px; }
+.keep-list li { display: flex; justify-content: space-between; align-items: center; padding: 13px 0; border-bottom: 1px solid #dde4e8; font-weight: 700; }
+.keep-list li:last-child { border-bottom: 0; }
+.keep-list .v { font-size: 12px; font-weight: 800; color: var(--mute); }
+.keep-list .item { color: var(--mute); text-decoration: line-through; text-decoration-color: rgba(115,124,132,.5); }
+.keep-list .keep .item { color: var(--ink); text-decoration: none; }
+.keep-list .keep .v { color: #fff; background: var(--ink); padding: 3px 10px; border-radius: 999px; }
+.prose p + p { margin-top: 14px; }
+.prose p { color: var(--sub); font-size: 15px; }
+.prose .quote { color: var(--ink); font-size: clamp(1.3rem, 3vw, 1.7rem); font-weight: 800; line-height: 1.45; margin-bottom: 20px; }
+
+/* faq */
+.faq { display: grid; gap: 10px; max-width: 760px; margin: 0 auto; }
+.faq details { background: var(--gray); border-radius: var(--r-card); }
+.faq summary { list-style: none; cursor: pointer; padding: 18px 56px 18px 22px; font-weight: 800; position: relative; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ""; position: absolute; right: 22px; top: 50%; width: 10px; height: 10px; border-right: 2.5px solid var(--btn); border-bottom: 2.5px solid var(--btn); transform: translateY(-70%) rotate(45deg); transition: transform .2s; }
+.faq details[open] summary::after { transform: translateY(-30%) rotate(-135deg); }
+.faq .a { padding: 0 22px 20px; color: var(--sub); font-size: 15px; }
+
+/* closing */
+.closing { text-align: center; padding-top: 140px; padding-bottom: 100px; }
+.closing .big { font-size: clamp(1.8rem, 5vw, 3.2rem); font-weight: 800; line-height: 1.3; margin-bottom: 28px; }
+.closing .big span { color: var(--mute); }
+.closing .req { margin-top: 12px; color: var(--mute); font-size: 13px; font-weight: 600; }
 .br-sp { display: none; }
 @media (max-width: 640px) { .br-sp { display: inline; } }
-
-/* ---------- header ---------- */
-.site-head { border-bottom: 1px solid var(--color-line); }
-.site-head .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
-.logo { display: inline-flex; align-items: center; gap: 10px; color: var(--color-ink); text-decoration: none; font-family: var(--font-serif-stack); font-weight: 700; font-size: 0.95rem; letter-spacing: 0.02em; }
-.logo img { width: 30px; height: 30px; margin: -2px; }
-.logo small { font-family: var(--font-mono); font-weight: 400; font-size: var(--fs-caption); color: var(--color-sub); letter-spacing: 0.05em; }
-.head-nav { display: flex; align-items: center; gap: 24px; font-size: var(--fs-ui); }
-.head-nav a { color: var(--color-sub); text-decoration: none; }
-.head-nav a:hover { color: var(--color-accent); }
-.head-nav .nav-cta { color: var(--color-accent-text); border: 1px solid var(--color-line); border-radius: 999px; padding: 4px 14px; }
-.head-nav .nav-cta:hover { border-color: var(--color-accent); }
-@media (max-width: 760px) { .head-nav .nav-opt { display: none; } .logo small { display: none; } }
-
-/* ---------- eyebrow / section head ---------- */
-.eyebrow {
-  display: flex; align-items: center; gap: 10px;
-  font-family: var(--font-mono); font-size: var(--fs-meta); letter-spacing: 0.05em;
-  color: var(--color-accent-text); font-weight: 400; margin: 0;
-}
-.eyebrow::before {
-  content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%;
-  border: 1px solid var(--color-accent);
-  background: radial-gradient(circle, var(--color-accent) 0 2px, transparent 2.5px);
-}
-.eyebrow::after { content: ""; flex: 1; height: 1px; margin-left: 24px; background: var(--color-line); }
-@media (max-width: 640px) { .eyebrow::after { margin-left: 16px; } }
-.sec { padding-top: var(--space-section); }
-.sec-head { margin-bottom: 40px; }
-.sec-title { display: flex; align-items: baseline; gap: 16px; margin-top: 18px; flex-wrap: wrap; }
-.sec-title .num { font-family: var(--font-serif-stack); font-size: var(--fs-number); line-height: 1; color: var(--color-accent); font-weight: 700; font-variant-numeric: lining-nums; }
-.sec-title h2 { font-size: var(--fs-h2); line-height: 1.3; flex: 1 1 14em; min-width: 0; }
-.sec-lead strong { color: var(--color-ink); font-weight: 500; }
-.sec-lead { margin-top: 20px; max-width: 40em; color: var(--color-sub); font-size: var(--fs-lead); }
-@media (max-width: 640px) {
-  .sec-title { gap: 10px; }
-  .sec-title .num { font-size: 2.2rem; }
-  .sec-title h2 { font-size: 1.7rem; flex-basis: 8em; }
-}
-.two { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
-@media (max-width: 860px) { .two { grid-template-columns: minmax(0,1fr); gap: 32px; } }
-
-/* ---------- buttons ---------- */
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  min-height: 48px; padding: 10px 22px; border-radius: var(--radius);
-  font-family: var(--font-body); font-size: var(--fs-ui); font-weight: 500; letter-spacing: 0.04em;
-  text-decoration: none; cursor: pointer; border: 1px solid var(--color-line);
-  background: var(--color-surface); color: var(--color-ink);
-  transition: background .15s ease, border-color .15s ease, color .15s ease;
-}
-.btn:hover { background: var(--color-code-bg); color: var(--color-ink); }
-.btn-primary { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-bg); }
-.btn-primary:hover { background: #0f1620; color: var(--color-bg); border-color: #0f1620; }
-.btn .arrow { display: inline-block; transition: transform .2s ease; }
-.btn:hover .arrow { transform: translateX(4px); }
-.btn .meta { font-family: var(--font-mono); font-size: var(--fs-caption); letter-spacing: 0.05em; opacity: .8; font-weight: 400; }
-.btn .meta:empty { display: none; }
-.req-line { font-family: var(--font-mono); font-size: var(--fs-caption); letter-spacing: 0.05em; color: var(--color-sub); margin-top: 12px; }
-.pill { display: inline-block; font-family: var(--font-mono); font-size: var(--fs-caption); letter-spacing: 0.05em; border: 1px solid var(--color-line); border-radius: 999px; padding: 0 10px; color: var(--color-sub); line-height: 1.9; white-space: nowrap; }
-.pill.on { border-color: var(--color-accent); color: var(--color-accent-text); }
-kbd { font-size: var(--fs-caption); border: 1px solid var(--color-line); border-bottom-width: 2px; border-radius: var(--radius); padding: 1px 6px; background: var(--color-surface); color: var(--color-ink); white-space: nowrap; }
-
-/* ---------- hero ----------
-  最初の 1 画面に置くのは 5 つだけ: 見出し / 副題 / 主ボタン / 要件の行 / 作業画面の絵。
-  --W = 見出しと絵の共通の幅。見出しは 12 字（集中のノイズを、消した。）。palt で句読点が詰まるので
-  実効はおよそ 11 字幅だが、スクロールバーと字面の余裕を見て W / 12.4 にする。
-  720px 以下は「集中のノイズを、 / 消した。」の 2 行に割り、8 字基準（W / 8.4）。
-*/
-.hero {
-  --W: min(100vw - var(--gutter) * 2, 1280px);
-  padding: clamp(56px, 8svh, 88px) var(--gutter) 0;
-  text-align: center;
-}
-.hero h1 {
-  font-size: min(calc(var(--W) / 12.4), 92px);
-  line-height: 1.12;
-  /* Zen Old Mincho は大きく組むと仮名の字間が空いて見えるので、見出しだけ少し詰める（フィットには余裕が増える側） */
-  letter-spacing: -0.03em;
-  text-wrap: nowrap;
-}
-.hero-sub {
-  margin-top: 14px;
-  font-family: var(--font-serif-stack); font-weight: 700; font-feature-settings: "palt";
-  font-size: clamp(18px, calc(var(--W) / 15), 28px); line-height: 1.5; letter-spacing: 0;
-  color: var(--color-sub);
-  word-break: keep-all;
-}
-.hero-cta { margin-top: 40px; display: flex; flex-direction: column; align-items: center; }
-.hero-cta .req-line { margin-top: 14px; }
-/* 折り返すときは言葉のまとまりごとに（「Apple / Silicon」のように割らない） */
-.hero-cta .req-line span { white-space: nowrap; }
-.hero-cta .req-line span + span::before { content: " · "; }
-@media (max-width: 720px) {
-  .hero-cta .req-line span { display: block; }
-  .hero-cta .req-line span + span::before { content: none; }
-}
-.br-m { display: none; }
-@media (max-width: 720px) {
-  .br-m { display: inline; }
-  .hero-sub { margin-top: 20px; }
-  /* スマホは「集中の／ノイズを、／消した。」の3行。最長5字が1行に収まる大きさまで上げて、巨大さを保つ */
-  .hero h1 { font-size: min(calc(var(--W) / 5.4), 120px); }
-  .hero-cta { margin-top: 32px; }
-}
-
-/* the art: 白い紙と罫線だけで描いた「静かな作業画面」。影を持つのは上に浮かぶパネルだけ */
-.art {
-  position: relative; width: var(--W); margin: 72px auto 0;
-  height: clamp(380px, calc(var(--W) * .42), 540px);
-  /* 枠は inset の影で引く。border だと下端のフェードが枠線だけ覆えずに残る */
-  box-shadow: inset 0 0 0 1px var(--color-line);
-  border-radius: var(--radius-card) var(--radius-card) 0 0;
-  background: var(--color-surface);
-  overflow: clip; text-align: left;
-}
-/* 下端は背景色のグラデを上掛けして紙に溶かす（mask は使わない） */
-.art::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 42%; background: linear-gradient(rgba(250, 251, 252, 0), var(--color-bg)); pointer-events: none; z-index: 2; }
-.art-bar { display: flex; align-items: center; gap: 7px; height: 38px; padding: 0 16px; border-bottom: 1px solid var(--color-line); }
-.art-bar i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #cfd6dd; }
-.art-bar b { display: block; width: 92px; height: 6px; border-radius: 3px; background: var(--color-code-bg); margin: 0 auto; transform: translateX(-24px); }
-.art-body { position: absolute; top: 39px; left: 1px; right: 1px; bottom: 0; display: grid; grid-template-columns: 208px minmax(0, 1fr); }
-.art-side { border-right: 1px solid var(--color-line); padding: 28px 24px; }
-.art-side i { display: block; height: 6px; border-radius: 3px; background: var(--color-code-bg); margin-bottom: 20px; }
-.art-side i.on { background: #dfe5ea; }
-.art-lines { list-style: none; margin: 0; padding: 28px 0; counter-reset: ln; }
-.art-lines li { counter-increment: ln; display: flex; align-items: center; height: 30px; }
-.art-lines li::before { content: counter(ln); width: 64px; flex: none; text-align: right; padding-right: 24px; font-family: var(--font-mono); font-size: 11px; color: #c3cad2; letter-spacing: 0; }
-.art-lines li i { display: block; height: 7px; border-radius: 4px; background: var(--color-code-bg); margin-left: calc(var(--i, 0) * 28px); width: var(--w, 40%); }
-.art-lines li i + i { margin-left: 10px; }
-/* 書きかけの行の先にキャレット（点滅させない） */
-.art-lines li .caret { width: 1.5px; height: 18px; border-radius: 0; background: var(--color-ink); margin-left: 6px; }
-.art .panel { top: 72px; right: 9%; z-index: 3; transform: scale(1.5); transform-origin: top right; }
-.art .panel .p-controls { height: 0; margin-bottom: 0; overflow: hidden; }
-.art .panel .p-mid { gap: 6px; padding-bottom: 14px; }
-@media (max-width: 1100px) { .art .panel { top: 56px; right: 7%; transform: scale(1.25); } }
-@media (max-width: 860px) {
-  .art-body { grid-template-columns: minmax(0, 1fr); }
-  .art-side { display: none; }
-}
-@media (max-width: 640px) {
-  .art { margin-top: 48px; height: 400px; }
-  .art-lines { padding: 20px 0; }
-  .art-lines li { height: 26px; }
-  .art-lines li::before { width: 36px; padding-right: 12px; }
-  .art-lines li i { margin-left: calc(var(--i, 0) * 16px); }
-  .art .panel { top: 40px; right: 50%; transform: translateX(50%) scale(1.08); transform-origin: top center; }
-}
-
-/* ---------- stage (signature) ---------- */
-.stage-wrap { margin-top: 0; }
-.stage-bar {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-  border: 1px solid var(--color-line); border-bottom: 0;
-  border-radius: var(--radius-card) var(--radius-card) 0 0;
-  padding: 8px 10px 8px 16px; background: var(--color-code-bg);
-}
-.stage-count { font-size: var(--fs-caption); color: var(--color-sub); display: flex; align-items: center; gap: 8px; letter-spacing: 0.04em; }
-.stage-count .n { font-family: var(--font-mono); font-size: var(--fs-meta); color: var(--color-ink); }
-.stage-count .dot { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--color-sub); transition: background .4s ease, border-color .4s ease; }
-#try.is-quiet .stage-count .dot { background: var(--color-accent); border-color: var(--color-accent); }
-.erase-btn {
-  display: inline-flex; align-items: center; gap: 8px;
-  font-size: var(--fs-ui); font-weight: 500; letter-spacing: 0.04em;
-  min-height: 36px; padding: 4px 14px; border-radius: var(--radius);
-  border: 1px solid var(--color-line); background: var(--color-surface); color: var(--color-ink); cursor: pointer;
-  transition: background .15s ease, border-color .15s ease;
-}
-.erase-btn:hover { background: var(--color-bg); border-color: var(--color-ink); }
-.erase-btn svg { width: 14px; height: 14px; }
-
-.stage {
-  position: relative; height: 520px;
-  border: 1px solid var(--color-line); border-radius: 0 0 var(--radius-card) var(--radius-card);
-  background: var(--color-surface);
-  overflow: clip;
-}
-.doc { position: absolute; inset: 44px 56px; pointer-events: none; }
-.doc i { display: block; height: 8px; border-radius: 4px; background: var(--color-code-bg); margin-bottom: 22px; }
-.doc i:nth-child(3n+2) { margin-left: 5%; }
-.doc i:nth-child(4n+3) { margin-left: 10%; background: #e6f1f5; }
-
-/* the panel — PanelView に忠実: 196pt / 角丸18 / 白いガラス / 墨の mono 数字 / ティールの休憩ピル */
-.panel {
-  position: absolute; width: 196px; height: 196px; border-radius: var(--radius-panel);
-  display: flex; flex-direction: column; align-items: center;
-  background: rgba(250, 251, 252, .62);
-  -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5);
-  border: 1px solid rgba(255, 255, 255, .85);
-  box-shadow: 0 0 0 1px rgba(26, 35, 48, .08), inset 0 1px 0 rgba(255, 255, 255, .9), var(--shadow-float);
-  color: var(--color-ink); letter-spacing: 0;
-  transition: opacity .45s ease-out, transform .6s var(--ease);
-  -webkit-user-select: none; user-select: none;
-}
-.p-bar { position: relative; width: 132px; height: 3px; border-radius: 3px; background: rgba(26, 35, 48, .10); margin-top: 14px; overflow: hidden; flex: none; transition: opacity .45s ease-out; }
-.p-bar b { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--color-accent); width: 0; transition: width .5s linear; }
-.p-bar.is-idle { opacity: .4; }
-.p-bar.is-sat { opacity: .35; }
-.p-mid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 100%; }
-.p-label { font-size: 12px; font-weight: 500; color: rgba(26, 35, 48, .5); height: 17px; line-height: 17px; transition: opacity .45s ease-out; white-space: nowrap; }
-.p-time { font-family: var(--font-mono); font-weight: 500; font-size: 52px; line-height: 1.05; letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.p-detail { font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--color-accent-deep); height: 15px; line-height: 15px; white-space: nowrap; }
-.p-detail:empty { display: none; }
-.p-pill {
-  display: inline-flex; align-items: center; gap: 4px; height: 23px; padding: 0 10px; margin-top: 2px;
-  border: 0; border-radius: 999px; background: rgba(0, 135, 168, .22); color: var(--color-accent-deep);
-  font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: 0; line-height: 1;
-  transition: background .15s ease;
-}
-button.p-pill { cursor: pointer; }
-button.p-pill:hover { background: rgba(0, 135, 168, .4); }
-.p-pill svg { width: 11px; height: 11px; }
-.p-pill[hidden] { display: inline-flex; visibility: hidden; }
-.p-controls { display: flex; align-items: center; justify-content: center; gap: 14px; height: 40px; margin-bottom: 14px; flex: none; transition: opacity .45s ease-out; }
-.cbtn {
-  width: 32px; height: 32px; border-radius: 50%; padding: 0;
-  display: inline-flex; align-items: center; justify-content: center;
-  background: rgba(255, 255, 255, .55); border: .8px solid rgba(255, 255, 255, .5);
-  box-shadow: 0 0 0 .5px rgba(26, 35, 48, .08);
-  color: rgba(26, 35, 48, .75); transition: background .15s ease;
-}
-button.cbtn { cursor: pointer; }
-button.cbtn:hover { background: rgba(255, 255, 255, .9); }
-.cbtn svg { width: 12px; height: 12px; }
-.cbtn.pro { width: 40px; height: 40px; background: var(--color-ink); color: var(--color-bg); border-color: transparent; }
-.cbtn.pro svg { width: 15px; height: 15px; }
-/* 押せるのはホバーが落ち着いてから（armed）。opacity 0 でもヒットテストは生きるので pointer-events で止める */
-.panel .p-pill, .panel .cbtn { pointer-events: none; }
-.panel.is-armed .p-pill, .panel.is-armed .cbtn { pointer-events: auto; }
-.panel.hide-label .p-label { opacity: 0; }
-.panel.hide-controls .p-controls { opacity: 0; }
-.panel.hide-controls .p-controls .cbtn { visibility: hidden; transition: visibility 0s .45s; }
-
-.stage .panel { left: calc(50% - 98px); top: calc(50% - 98px); z-index: 1; transform: scale(1.18); }
-/* ヒーローのパネルは単独の絵として見せるので、操作が隠れている間は行を畳んで数字を中央に置く（ホバーで開く） */
-.stage .panel .p-controls { overflow: hidden; transition: opacity .45s ease-out, height .3s var(--ease), margin .3s var(--ease); }
-.stage .panel.hide-controls .p-controls { height: 0; margin-bottom: 0; }
-.stage .panel.hide-controls .p-mid { padding-bottom: 17px; }
-#try.is-quiet .stage .panel { transform: translateY(-34px) scale(1.18); }
-
-/* noise cards: 傾けない・影を付けない。線と文字だけ */
-.noise {
-  position: absolute; z-index: 2;
-  width: var(--w, 220px); text-align: left;
-  border: 1px solid #cfd6dd; border-radius: var(--radius-card);
-  background: var(--color-surface); color: var(--color-ink);
-  padding: 0; cursor: pointer; overflow: clip;
-  transition: border-color .15s ease, opacity .4s ease .1s, transform .4s var(--ease) .1s, visibility 0s linear .5s;
-}
-.noise:hover { border-color: var(--color-ink); }
-.noise:hover .n-tab .x { color: var(--color-ink); }
-.n-tab {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  border-bottom: 1px solid var(--color-line); background: var(--color-code-bg);
-  padding: 2px 10px; font-size: var(--fs-caption); letter-spacing: 0.04em; color: var(--color-sub); white-space: nowrap;
-}
-.n-tab .x { font-family: var(--font-mono); color: var(--color-sub); transition: color .15s ease; }
-.n-body { display: block; padding: 10px 12px 12px; line-height: 1.5; }
-.n-big { font-family: var(--font-mono); font-weight: 500; font-size: 26px; line-height: 1.2; letter-spacing: 0; }
-.n-q { font-weight: 700; font-size: 1.15rem; line-height: 1.4; }
-.n-txt { font-size: var(--fs-ui); font-weight: 500; }
-.n-small { display: block; font-size: var(--fs-caption); color: var(--color-sub); margin-top: 2px; }
-.n-row { display: flex; align-items: center; gap: 10px; }
-.n-row svg { flex: none; }
-.meter { display: block; height: 6px; border-radius: 3px; background: var(--color-code-bg); margin-top: 8px; position: relative; overflow: hidden; }
-.meter::after { content: ""; position: absolute; inset: 0 38% 0 0; background: var(--color-sub); border-radius: 3px; }
-.n-chart { display: block; margin-top: 6px; color: var(--color-sub); }
-/* 墨の取り消し線: 背景で引くので、折り返しても途切れない */
-.st {
-  background-image: linear-gradient(var(--color-ink), var(--color-ink));
-  background-repeat: no-repeat; background-position: 0 58%; background-size: 0% 2px;
-  transition: background-size .5s var(--ease-ink);
-  -webkit-box-decoration-break: clone; box-decoration-break: clone;
-}
-.noise.is-striking .st, .noise.is-gone .st { background-size: 100% 2px; }
-.noise.is-gone { opacity: 0; visibility: hidden; transform: translateY(6px); pointer-events: none; }
-
-/* positions — desktop (stage 1040 × 520, panel center) */
-.n1 { --w: 214px; left: 4%; top: 8%; }
-.n6 { --w: 176px; left: 30%; top: 5%; }
-.n2 { --w: 220px; right: 5%; top: 9%; }
-.n4 { --w: 236px; left: 3%; top: 50%; }
-.n3 { --w: 214px; right: 4%; top: 56%; }
-.n5 { --w: 252px; left: calc(50% - 126px); top: 77%; }
-
-.quiet-cap {
-  position: absolute; left: 0; right: 0; bottom: 44px; text-align: center; padding: 0 16px;
-  opacity: 0; transform: translateY(8px); transition: opacity .7s ease .3s, transform .7s var(--ease) .3s; pointer-events: none;
-}
-.quiet-cap p { font-family: var(--font-serif-stack); font-weight: 700; font-size: 1.45rem; line-height: 1.5; font-feature-settings: "palt"; word-break: keep-all; overflow-wrap: anywhere; }
-.quiet-cap p em { font-style: normal; color: var(--color-accent); }
-#try.is-quiet .quiet-cap { opacity: 1; transform: none; }
-.stage-hint { font-size: var(--fs-caption); color: var(--color-sub); margin-top: 10px; min-height: 1.85em; }
-
-@media (max-width: 640px) {
-  .stage { height: 616px; }
-  .doc { inset: 20px 16px; }
-  .stage .panel { left: calc(50% - 98px); top: 236px; transform: none; }
-  #try.is-quiet .stage .panel { transform: translateY(-40px); }
-  .n-big { font-size: 20px; }
-  .n-q { font-size: 15px; }
-  .n-body { padding: 8px 10px 10px; }
-  .n-tab { padding: 2px 8px; }
-  .n1, .n2, .n3, .n4, .n5, .n6 { --w: calc(50% - 18px); }
-  .n1 { left: 12px; top: 12px; }
-  .n2 { right: 12px; left: auto; top: 12px; }
-  .n6 { left: 12px; top: 114px; }
-  .n3 { right: 12px; left: auto; top: 130px; }
-  .n4 { left: 12px; top: 456px; }
-  .n5 { right: 12px; left: auto; top: 456px; }
-  .quiet-cap { bottom: 110px; }
-  .quiet-cap p { font-size: 1.25rem; }
-}
-
-/* ---------- 01 ledger ---------- */
-.ledger { list-style: none; margin: 0; padding: 0; }
-.ledger-head, .ledger li { display: grid; grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1.3fr); gap: 0 16px; }
-.ledger-head { padding: 0 12px 10px; font-size: var(--fs-caption); color: var(--color-sub); letter-spacing: 0.06em; border-bottom: 1px solid var(--color-ink); }
-.ledger-head span:last-child { grid-column: 3; color: var(--color-accent-text); }
-.ledger li { padding: 24px 12px; border-bottom: 1px solid var(--color-line); align-items: baseline; transition: background .15s ease; }
-.ledger li:hover { background: var(--color-code-bg); }
-.ledger .off { font-size: var(--fs-lead); color: var(--color-sub); line-height: 1.7; }
-.ledger .off span { background-image: linear-gradient(var(--color-sub), var(--color-sub)); background-repeat: no-repeat; background-position: 0 58%; background-size: 100% 1.5px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-.ledger .to { font-family: var(--font-mono); color: var(--color-accent); font-size: var(--fs-ui); transition: transform .2s ease; display: inline-block; }
-.ledger li:hover .to { transform: translateX(4px); }
-.ledger h3 { font-size: 1.4rem; line-height: 1.45; }
-.ledger .on p { margin-top: 6px; color: var(--color-sub); font-size: var(--fs-ui); }
-.ledger-end { margin-top: 48px; font-family: var(--font-serif-stack); font-weight: 700; font-feature-settings: "palt"; font-size: clamp(26px, 3.4vw, 40px); line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
-.ledger-end .dim { color: var(--color-sub); }
-@media (max-width: 760px) {
-  .ledger-head { display: none; }
-  .ledger { border-top: 1px solid var(--color-ink); }
-  .ledger li { grid-template-columns: minmax(0,1fr); padding: 24px 4px; gap: 6px; }
-  .ledger .to { display: none; }
-  .ledger .off { font-size: var(--fs-ui); }
-  .ledger h3 { font-size: 1.25rem; }
-}
-
-/* ---------- 02 presence (touchable model) ---------- */
-.model { border: 1px solid var(--color-line); border-radius: var(--radius-card); overflow: clip; background: var(--color-surface); }
-.model-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 36px; padding: 0 14px; border-bottom: 1px solid var(--color-line); background: var(--color-code-bg); font-size: var(--fs-caption); color: var(--color-sub); letter-spacing: 0.04em; }
-.model-bar .dots { display: flex; gap: 6px; }
-.model-bar .dots i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid #cfd6dd; }
-.model-stage:focus { outline: none; }
-.model-stage { position: relative; height: 380px; overflow: clip; touch-action: manipulation; }
-.code { list-style: none; margin: 0; padding: 20px 0; counter-reset: ln; position: absolute; inset: 0; }
-.code li { counter-increment: ln; display: flex; align-items: center; height: 26px; }
-.code li::before { content: counter(ln); width: 44px; flex: none; text-align: right; padding-right: 16px; font-family: var(--font-mono); font-size: 11px; color: #b5bec8; letter-spacing: 0; }
-.code li i { display: block; height: 8px; border-radius: 4px; background: var(--color-code-bg); margin-left: calc(var(--i, 0) * 24px); width: var(--w, 40%); }
-.code li i + i { margin-left: 10px; }
-.code li i.k { background: rgba(0, 135, 168, .14); }
-.model-stage .panel { top: 24px; right: 24px; box-shadow: 0 0 0 1px rgba(26, 35, 48, .08), inset 0 1px 0 rgba(255, 255, 255, .9); }
-.model-stage .panel.is-focus { opacity: .3; }
-.callout { position: absolute; top: 232px; right: 24px; width: 196px; text-align: center; font-size: var(--fs-caption); color: var(--color-sub); background: var(--color-surface); padding: 2px 0; pointer-events: none; letter-spacing: 0.04em; white-space: nowrap; }
-.callout b { font-weight: 500; color: var(--color-accent-text); }
-.model-hint { padding: 10px 14px; border-top: 1px solid var(--color-line); font-size: var(--fs-caption); color: var(--color-sub); }
-.legend { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 16px; margin: 0; padding: 0; }
-.legend li { padding: 14px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 0 10px; align-items: baseline; color: var(--color-sub); transition: color .15s ease; }
-.legend .dot { width: 8px; height: 8px; border-radius: 50%; border: 1px solid #cfd6dd; align-self: center; transition: background .15s ease, border-color .15s ease, box-shadow .15s ease; }
-.legend .k { font-size: var(--fs-ui); font-weight: 500; }
-.legend .t { grid-column: 2; font-size: var(--fs-caption); line-height: 1.6; }
-.legend li.is-now { color: var(--color-ink); }
-.legend li.is-now .dot { background: var(--color-accent); border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-bg), 0 0 0 4px rgba(0, 135, 168, .35); }
-@media (max-width: 960px) { .callout { display: none; } }
-@media (max-width: 640px) {
-  .model-stage { height: 320px; }
-  .model-stage .panel { right: auto; left: calc(50% - 98px); top: 40px; }
-  .legend { grid-template-columns: minmax(0,1fr); }
-}
-
-.facts { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-line); }
-.facts li { padding: 18px 4px; border-bottom: 1px solid var(--color-line); display: grid; grid-template-columns: 6.5em minmax(0,1fr); gap: 4px 16px; }
-.facts .k { font-size: var(--fs-caption); letter-spacing: 0.04em; color: var(--color-accent-text); padding-top: 3px; }
-.facts .v strong { font-weight: 500; display: block; }
-.facts .v span { color: var(--color-sub); font-size: var(--fs-ui); display: block; margin-top: 2px; }
-@media (max-width: 520px) { .facts li { grid-template-columns: minmax(0,1fr); } }
-
-/* ---------- 03 flow ---------- */
-.calc { border: 1px solid var(--color-line); border-radius: var(--radius-card); overflow: clip; background: var(--color-surface); }
-.calc-tab { font-family: var(--font-mono); font-size: var(--fs-caption); letter-spacing: 0.05em; color: var(--color-sub); background: var(--color-code-bg); padding: 8px 16px; border-bottom: 1px solid var(--color-line); display: flex; align-items: center; gap: 8px; }
-.calc-tab::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--color-accent); }
-.calc-body { padding: 24px; }
-.calc fieldset { border: 0; margin: 0; padding: 0; }
-.calc legend { font-size: var(--fs-ui); color: var(--color-sub); margin-bottom: 8px; padding: 0; }
-.chips { display: flex; gap: 8px; flex-wrap: wrap; }
-.chip { position: relative; }
-.chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.chip span {
-  display: inline-flex; align-items: center; min-height: 36px; padding: 4px 16px; border: 1px solid var(--color-line); border-radius: 999px;
-  font-family: var(--font-mono); font-size: var(--fs-meta); color: var(--color-sub); transition: border-color .15s ease, color .15s ease, background .15s ease;
-}
-.chip input:hover + span { background: var(--color-code-bg); }
-.chip input:checked + span { border-color: var(--color-ink); color: var(--color-ink); }
-.chip input:focus-visible + span { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-.ctable { width: 100%; border-collapse: collapse; margin-top: 20px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-.ctable th { font-family: var(--font-body); font-weight: 400; font-size: var(--fs-caption); color: var(--color-sub); text-align: left; padding: 0 0 8px; border-bottom: 1px solid var(--color-ink); letter-spacing: 0.04em; }
-.ctable th:last-child, .ctable td:last-child { text-align: right; }
-.ctable td { padding: 12px 0; border-bottom: 1px solid var(--color-line); font-size: 1.1rem; }
-.ctable td.op { color: var(--color-sub); font-size: var(--fs-meta); }
-.ctable td.res { color: var(--color-accent-text); }
-.ctable tr.ex td { font-size: 1.9rem; line-height: 1.2; padding: 16px 0; }
-.ctable tr.ex td.op { font-size: var(--fs-meta); }
-.ctable tr.ex td.res { color: var(--color-ink); }
-.calc-note { font-size: var(--fs-caption); color: var(--color-sub); margin-top: 14px; }
-
-.modes { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-line); }
-.modes li { padding: 20px 4px; border-bottom: 1px solid var(--color-line); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 20px; align-items: center; }
-.modes h3 { font-family: var(--font-body); font-size: var(--fs-lead); font-weight: 500; letter-spacing: 0.02em; display: flex; align-items: baseline; gap: 10px; }
-.modes p { color: var(--color-sub); font-size: var(--fs-ui); margin-top: 4px; }
-.readout { text-align: right; font-family: var(--font-mono); letter-spacing: 0; }
-.readout .big { display: block; font-size: 1.6rem; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.readout .sm { display: block; font-size: var(--fs-caption); color: var(--color-sub); margin-top: 4px; }
-.readout .sm.ac { color: var(--color-accent-text); }
-@media (max-width: 520px) { .readout .big { font-size: 1.3rem; } }
-
-/* ---------- 04 break ---------- */
-.schem { border: 1px solid var(--color-line); border-radius: var(--radius-card); background: var(--color-surface); padding: 28px 24px 24px; }
-.displays { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; align-items: end; }
-.disp { border: 1px solid var(--color-ink); border-radius: var(--radius); aspect-ratio: 16 / 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 8px; position: relative; }
-.disp::after { content: ""; position: absolute; left: 50%; bottom: -13px; width: 22%; height: 12px; transform: translateX(-50%); border: 1px solid var(--color-ink); border-top: 0; border-radius: 0 0 2px 2px; }
-.disp .h { font-size: var(--fs-caption); color: var(--color-sub); }
-.disp .t { font-family: var(--font-mono); font-weight: 500; font-size: clamp(28px, 4.4vw, 52px); line-height: 1.05; font-variant-numeric: tabular-nums; }
-.disp .w { font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--color-accent-text); }
-.disp .ps { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
-.disp .ps span { font-size: 11px; border: 1px solid var(--color-line); border-radius: 999px; padding: 0 10px; color: var(--color-ink); line-height: 1.9; }
-.disp.sm .t { font-size: clamp(20px, 2.6vw, 30px); }
-.disp.sm .ps, .disp.sm .w { display: none; }
-.schem-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--color-line); }
-.schem-foot p { font-size: var(--fs-caption); color: var(--color-sub); max-width: 26em; }
-
-/* break overlay（見本）: 実物どおり墨 92% の幕。押したときだけ現れる */
-.brk-ov {
-  position: fixed; inset: 0; z-index: 100;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
-  background: rgba(26, 35, 48, .92); color: var(--color-bg);
-  text-align: center; padding: 24px;
-  opacity: 0; transition: opacity .45s ease-out;
-}
-.brk-ov[hidden] { display: none; }
-.brk-ov.is-on { opacity: 1; }
-.brk-ov::before { content: ""; position: absolute; left: 50%; top: 50%; width: min(760px, 120vw); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(0, 135, 168, .16), transparent 62%); pointer-events: none; }
-.brk-ov > * { position: relative; }
-.o-title { font-size: 22px; font-weight: 500; color: rgba(250, 251, 252, .6); letter-spacing: 0.04em; }
-.o-time { font-family: var(--font-mono); font-weight: 500; font-size: clamp(64px, 14vw, 120px); line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
-.o-worked { font-family: var(--font-mono); font-size: 15px; font-weight: 500; color: var(--color-accent-bright); }
-.o-bar { width: min(360px, 60vw); height: 4px; border-radius: 4px; background: rgba(250, 251, 252, .12); overflow: hidden; }
-.o-bar b { display: block; height: 100%; background: var(--color-accent-bright); width: 0; transition: width .5s linear; }
-.o-note { font-size: 14px; color: rgba(250, 251, 252, .55); }
-.o-btns { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
-.pill-btn {
-  border: 0; border-radius: 999px; padding: 10px 22px; min-height: 44px; cursor: pointer;
-  background: rgba(250, 251, 252, .12); color: rgba(250, 251, 252, .92);
-  font-size: 14px; font-weight: 700; letter-spacing: .02em;
-  transition: background .15s ease, opacity .4s ease-out;
-}
-.pill-btn:hover { background: rgba(250, 251, 252, .24); }
-.pill-btn:disabled { opacity: .35; cursor: default; }
-.pill-btn:focus-visible { outline-color: var(--color-accent-bright); }
-.o-foot { position: absolute; bottom: 24px; left: 0; right: 0; font-size: var(--fs-caption); color: rgba(250, 251, 252, .5); }
-
-/* ---------- 05 nothing ---------- */
-.keep-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-ink); }
-.keep-list li { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 16px; align-items: baseline; padding: 16px 4px; border-bottom: 1px solid var(--color-line); }
-.keep-list .item { font-size: 1.05rem; }
-.keep-list .v { font-size: var(--fs-caption); letter-spacing: .04em; color: var(--color-sub); }
-.keep-list li.keep { border-bottom: 1px solid var(--color-ink); }
-.keep-list li.keep .item { font-weight: 700; }
-.keep-list li.keep .v { color: var(--color-accent-text); font-weight: 500; }
-.prose p + p { margin-top: 16px; }
-.prose .s { color: var(--color-sub); font-size: var(--fs-ui); }
-.prose .quote { font-family: var(--font-serif-stack); font-weight: 700; font-size: 1.6rem; line-height: 1.5; font-feature-settings: "palt"; margin-bottom: 20px; word-break: keep-all; overflow-wrap: anywhere; }
-
-/* ---------- 06 install ---------- */
-.req { display: flex; flex-wrap: wrap; gap: 8px; margin: -12px 0 28px; }
-.install-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 24px; align-items: start; }
-@media (max-width: 900px) { .install-grid { grid-template-columns: minmax(0,1fr); } }
-.card { border: 1px solid var(--color-line); border-radius: var(--radius-card); overflow: clip; background: var(--color-surface); }
-.card-tab { display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: var(--color-code-bg); border-bottom: 1px solid var(--color-line); font-family: var(--font-mono); font-size: var(--fs-caption); letter-spacing: 0.05em; color: var(--color-sub); }
-.card-tab::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--color-accent); }
-.card-body { padding: 24px; }
-.card-body h3 { font-family: var(--font-body); font-size: var(--fs-lead); font-weight: 700; letter-spacing: 0.02em; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.card-body > p { color: var(--color-sub); font-size: var(--fs-ui); margin-top: 6px; }
-.cmd { margin-top: 16px; display: flex; align-items: stretch; border: 1px solid var(--color-line); border-radius: var(--radius); background: var(--color-code-bg); }
-.cmd pre { flex: 1; min-width: 0; margin: 0; padding: 12px 14px; font-size: var(--fs-meta); line-height: 1.6; white-space: pre; overflow-x: auto; color: var(--color-ink); }
-.cmd pre .pr { color: var(--color-sub); -webkit-user-select: none; user-select: none; }
-.copy { flex: none; border: 0; border-left: 1px solid var(--color-line); background: var(--color-surface); padding: 0 16px; cursor: pointer; font-size: var(--fs-ui); font-weight: 500; color: var(--color-ink); border-radius: 0 var(--radius) var(--radius) 0; min-width: 88px; transition: background .15s ease; }
-.copy:hover { background: var(--color-bg); }
-/* コピーはコマンドの下に置き、コマンドが1行に収まる幅を確保する */
-.cmd { flex-direction: column; }
-.copy { border-left: 0; border-top: 1px solid var(--color-line); min-height: 44px; border-radius: 0 0 var(--radius) var(--radius); }
-@media (max-width: 640px) { .cmd pre { white-space: pre-wrap; } }
-.copy-status { font-size: var(--fs-caption); color: var(--color-accent-text); min-height: 1.6em; margin-top: 6px; }
-.sub-h { margin-top: 20px; font-size: var(--fs-caption); color: var(--color-sub); letter-spacing: 0.06em; }
-.checks { list-style: none; padding: 0; margin: 6px 0 0; font-size: var(--fs-ui); }
-.checks li { position: relative; padding: 9px 0 9px 22px; border-top: 1px solid var(--color-line); }
-.checks li::before { content: ""; position: absolute; left: 2px; top: 17px; width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--color-accent); }
-.checks.warn li::before { border-color: var(--color-sub); border-radius: 1px; }
-.checks li span { color: var(--color-sub); }
-details.more { margin-top: 16px; border-top: 1px solid var(--color-line); }
-details.more summary { cursor: pointer; padding: 12px 0 4px; font-size: var(--fs-ui); color: var(--color-accent-text); list-style: none; }
-details.more summary::-webkit-details-marker { display: none; }
-details.more summary::before { content: "+ "; font-family: var(--font-mono); }
-details.more[open] summary::before { content: "− "; }
-details.more pre { margin: 8px 0 0; padding: 12px 14px; background: var(--color-code-bg); border-radius: var(--radius); font-size: var(--fs-meta); line-height: 1.8; white-space: pre; overflow-x: auto; }
-details.more p { font-size: var(--fs-ui); color: var(--color-sub); margin-top: 8px; }
-.steps { margin: 16px 0 0; padding: 0; list-style: none; counter-reset: s; font-size: var(--fs-ui); }
-.steps li { counter-increment: s; position: relative; padding: 10px 0 10px 34px; border-top: 1px solid var(--color-line); }
-.steps li::before { content: counter(s, decimal-leading-zero); position: absolute; left: 0; top: 11px; font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--color-accent-text); letter-spacing: 0.05em; }
-.steps li span { display: block; color: var(--color-sub); margin-top: 2px; }
-.install-solo { max-width: 760px; }
-.note { margin-top: 24px; border-left: 2px solid var(--color-line); padding: 4px 0 4px 16px; font-size: var(--fs-ui); color: var(--color-sub); max-width: 52em; }
-.note + .note { margin-top: 12px; }
-.note strong { color: var(--color-ink); font-weight: 500; }
-.notmac { padding: 32px 24px; }
-.notmac h3 { font-family: var(--font-serif-stack); font-size: 1.5rem; }
-.notmac p { color: var(--color-sub); margin-top: 8px; }
-.notmac .btn { margin-top: 20px; }
-
-/* ---------- 07 / 08 ---------- */
-.faq { border-top: 1px solid var(--color-line); }
-.faq details { border-bottom: 1px solid var(--color-line); }
-.faq summary { cursor: pointer; list-style: none; padding: 22px 40px 22px 4px; position: relative; font-weight: 500; transition: background .15s ease, color .15s ease; }
-.faq summary::-webkit-details-marker { display: none; }
-.faq summary::after { content: "+"; position: absolute; right: 12px; top: 20px; font-family: var(--font-mono); color: var(--color-sub); font-size: var(--fs-lead); }
-.faq details[open] summary::after { content: "−"; }
-.faq summary:hover { background: var(--color-code-bg); color: var(--color-accent-text); }
-.faq .a { padding: 0 4px 24px; color: var(--color-sub); font-size: var(--fs-ui); max-width: 48em; }
-.faq .a p + p, .faq .a pre { margin-top: 10px; }
-.faq .a pre { padding: 10px 14px; background: var(--color-code-bg); border-radius: var(--radius); font-size: var(--fs-meta); white-space: pre; overflow-x: auto; color: var(--color-ink); }
-.faq .a code { font-size: 0.92em; background: var(--color-code-bg); padding: 1px 5px; border-radius: 3px; color: var(--color-ink); word-break: break-all; }
-.legacy { border: 1px solid var(--color-line); border-radius: var(--radius-card); padding: 24px; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 16px 32px; }
-.legacy p { font-size: var(--fs-ui); color: var(--color-sub); }
-.legacy p strong { color: var(--color-ink); font-weight: 500; display: block; margin-bottom: 4px; }
-@media (max-width: 760px) { .legacy { grid-template-columns: minmax(0,1fr); } }
-
-/* ---------- closing / footer ---------- */
-.closing { padding: var(--space-section) var(--gutter) 0; text-align: center; }
-.closing p.big { font-family: var(--font-serif-stack); font-weight: 700; font-size: clamp(26px, 4.4vw, 48px); line-height: 1.4; font-feature-settings: "palt"; word-break: keep-all; overflow-wrap: anywhere; }
-.closing p.big span { color: var(--color-sub); display: block; }
-.closing .btn { margin-top: 32px; }
-/* 近日公開の印（押せない）。ボタンと同じ位置・大きさで、面は塗らず罫線と点だけで示す */
-.soon {
-  display: inline-flex; align-items: center; gap: 10px;
-  padding: 13px 24px; border: 1px solid var(--color-line); border-radius: 999px;
-  font-size: var(--fs-ui); font-weight: 500; letter-spacing: 0.04em; color: var(--color-ink);
-  background: transparent;
-}
-.soon-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 0 3px var(--color-bg), 0 0 0 4px rgba(0, 135, 168, .35); }
-.closing .soon { margin-top: 32px; }
-.head-nav .nav-cta.is-soon { cursor: default; border-color: var(--color-line); }
-.site-foot { margin-top: var(--space-section); border-top: 1px solid var(--color-line); padding: 32px 0 48px; }
-.site-foot .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
-.site-foot nav { display: flex; gap: 20px; flex-wrap: wrap; font-size: var(--fs-ui); }
-.site-foot nav a { color: var(--color-sub); text-decoration: none; }
-.site-foot nav a:hover { color: var(--color-accent); }
-.site-foot small { font-family: var(--font-mono); font-size: var(--fs-caption); letter-spacing: 0.05em; color: var(--color-sub); }
-
-/* ---------- entrance (first load only, finite) ---------- */
-@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.enter { animation: rise .7s var(--ease) both; }
-.enter.d1 { animation-delay: .06s; } .enter.d2 { animation-delay: .16s; } .enter.d3 { animation-delay: .26s; }
-
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-}
 </style>
 </head>
 <body>
@@ -685,78 +306,95 @@ details.more p { font-size: var(--fs-ui); color: var(--color-sub); margin-top: 8
 
 <header class="site-head">
   <div class="wrap">
-    <a class="logo" href="./" aria-label="Quiet トップ">
-      <img src="icon.png" alt="" width="30" height="30">
-      Quiet <small>for macOS</small>
-    </a>
-    <nav class="head-nav" aria-label="ページ内">
-      <a class="nav-opt" href="#erased">消したもの</a>
-      <a class="nav-opt" href="#presence">パネル</a>
+    <a class="logo" href="./" aria-label="Quiet トップ"><img src="icon.png" alt="" width="28" height="28">Quiet</a>
+    <nav class="head-nav" aria-label="サイト内">
+      <a class="nav-opt" href="#keyboard">キーボード</a>
       <a class="nav-opt" href="#flow">フロー</a>
       <a class="nav-opt" href="#break">休憩</a>
       <a class="nav-opt" href="#faq">FAQ</a>
-      <a class="nav-opt" href="./guide.html">使い方</a>
-      <span class="nav-cta is-soon">近日公開</span>
+      <a href="./guide.html">使い方</a>
     </nav>
   </div>
 </header>
 
 <main id="main">
-  <!-- ========== hero ========== -->
-  <section class="hero" id="top" aria-labelledby="hero-title">
-    <h1 id="hero-title" class="enter">集中の<br class="br-m">ノイズを、<br class="br-m">消した。</h1>
-    <p class="hero-sub enter d1">残ったのは、いまの時間だけ。</p>
-    <div class="hero-cta enter d2">
-      <p class="soon"><span class="soon-dot" aria-hidden="true"></span>近日公開</p>
-      <p class="req-line"><span>Mac のフロータイマー</span><span>無料 · macOS 14+ · Apple Silicon</span></p>
-    </div>
+  <!-- ========== hero: 本物と同じキーで動くパネル ========== -->
+  <section class="hero wrap" id="top" aria-labelledby="hero-title">
+    <p class="soon"><span class="dot" aria-hidden="true"></span>近日公開 · 無料</p>
+    <h1 id="hero-title">集中のノイズを、<br>消した。</h1>
+    <p class="lead">Mac の画面の端に浮かぶ、小さなフロータイマー。<br class="br-sp">残ったのは、いまの時間だけ。</p>
+    <p class="req">macOS 14+ · Apple Silicon · オープンソース</p>
 
-    <div class="art enter d3" role="img" aria-label="静かな作業画面の端に、Quiet のパネルがひとつ浮かんでいる。表示は今回の経過時間と、貯まった休憩の長さだけ">
-      <div class="art-bar" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
-      <div class="art-body" aria-hidden="true">
-        <div class="art-side"><i style="width:58%"></i><i style="width:72%" class="on"></i><i style="width:46%"></i><i style="width:64%"></i><i style="width:38%"></i><i style="width:70%"></i><i style="width:52%"></i></div>
-        <ol class="art-lines"><li><i style="--i:0;--w:34%"></i></li><li><i style="--i:0;--w:62%"></i></li><li><i style="--i:1;--w:48%"></i></li><li><i style="--i:1;--w:30%"></i><i class="caret"></i></li><li><i style="--i:1;--w:26%"></i></li><li></li><li><i style="--i:0;--w:54%"></i></li><li><i style="--i:1;--w:66%"></i></li><li><i style="--i:2;--w:38%"></i></li><li><i style="--i:2;--w:58%"></i></li><li><i style="--i:1;--w:44%"></i></li><li></li><li><i style="--i:0;--w:72%"></i></li><li><i style="--i:1;--w:50%"></i></li><li><i style="--i:1;--w:36%"></i></li></ol>
-      </div>
-      <div class="panel" aria-hidden="true">
-        <div class="p-bar"><b style="width:84%"></b></div>
+    <div class="desk" id="desk" role="group" aria-label="Quiet の見本。下のキーで操作できる">
+      <div class="desk-win" aria-hidden="true"><i class="h"></i><i style="width:88%"></i><i style="width:72%"></i><i style="width:94%"></i><i style="width:60%"></i><i style="width:82%"></i><i style="width:46%"></i><i style="width:76%"></i><i style="width:90%"></i></div>
+      <div class="panel" id="qp" aria-hidden="true">
+        <div class="p-bar" id="qp-bar"><b id="qp-fill"></b></div>
         <div class="p-mid">
-          <div class="p-time">38:12</div>
-          <div class="p-pill"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 4h9v4.5A3.5 3.5 0 017.5 12h-2A3.5 3.5 0 012 8.5zM11 5h1.2A1.8 1.8 0 0114 6.8v.4A1.8 1.8 0 0112.2 9H11V8h1.2a.8.8 0 00.8-.8v-.4a.8.8 0 00-.8-.8H11zM1 13.2h11v1H1z"/></svg><span>休憩 +07:38</span></div>
+          <div class="p-label" id="qp-label">いつでもどうぞ</div>
+          <div class="p-time" id="qp-time">00:00</div>
+          <div class="p-pill" id="qp-pill" hidden><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 4h9v4.5A3.5 3.5 0 017.5 12h-2A3.5 3.5 0 012 8.5zM11 5h1.2A1.8 1.8 0 0114 6.8v.4A1.8 1.8 0 0112.2 9H11V8h1.2a.8.8 0 00.8-.8v-.4a.8.8 0 00-.8-.8H11zM1 13.2h11v1H1z"/></svg><span id="qp-pill-t">休憩 +01:00</span></div>
         </div>
-        <div class="p-controls"></div>
       </div>
+      <div class="qw" id="qw" aria-hidden="true">
+        <span class="qw-status" id="qw-status">待機中</span>
+        <div class="qw-ring">
+          <svg viewBox="0 0 200 200"><circle class="tr" cx="100" cy="100" r="88"/><circle class="pr" id="qw-ring" cx="100" cy="100" r="88" stroke-dasharray="552.9" stroke-dashoffset="552.9"/></svg>
+          <div class="in"><span class="qw-time" id="qw-time">00:00</span><span class="qw-sub" id="qw-sub">フロー</span></div>
+        </div>
+        <p class="qw-hint">Space でパネルへ</p>
+      </div>
+      <p class="desk-note n-hidden" aria-hidden="true">⌃⌥T でもう一度</p>
     </div>
+    <div class="keys-row" role="group" aria-label="見本を操作するキー">
+      <button type="button" class="key" data-key="play"><span class="caps" aria-hidden="true"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>P</kbd></span><span id="k-play-t">始める</span></button>
+      <button type="button" class="key" data-key="brk"><span class="caps" aria-hidden="true"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>B</kbd></span><span>休む</span></button>
+      <button type="button" class="key" data-key="panel"><span class="caps" aria-hidden="true"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>T</kbd></span><span id="k-panel-t">隠す</span></button>
+      <button type="button" class="key" data-key="space"><span class="caps" aria-hidden="true"><kbd>Space</kbd></span><span id="k-space-t">大きく</span></button>
+    </div>
+    <p class="keys-note">キーボードでも押せます。<kbd>P</kbd> <kbd>B</kbd> <kbd>T</kbd> だけでも動きます。Space はパネルに乗せて。</p>
+    <p class="sr-only" id="q-live" aria-live="polite"></p>
+  </section>
+
+  <!-- ========== keyboard ========== -->
+  <section class="sec wrap" id="keyboard" aria-labelledby="kb-title">
+    <div class="sec-head c">
+      <p class="eyebrow"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1l1.6 4.4L14 7l-4.4 1.6L8 13l-1.6-4.4L2 7l4.4-1.6z"/></svg>keyboard</p>
+      <h2 id="kb-title">覚えるのは、4つのキーだけ。</h2>
+      <p class="lead">どのアプリにいても、手を離さずに。<kbd>⌃</kbd><kbd>⌥</kbd> は共通で、あとの1文字は英語の頭文字です。</p>
+    </div>
+    <div class="kbd-grid">
+      <div class="kcard"><div class="caps" aria-hidden="true"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>P</kbd></div><p class="mn"><b>P</b>lay / <b>P</b>ause</p><h3>始める・止める</h3></div>
+      <div class="kcard"><div class="caps" aria-hidden="true"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>B</kbd></div><p class="mn"><b>B</b>reak</p><h3>休む</h3><p>作業を終えて、貯まった休憩へ。</p></div>
+      <div class="kcard"><div class="caps" aria-hidden="true"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>T</kbd></div><p class="mn"><b>T</b>imer</p><h3>隠す・出す</h3><p>パネルをしまう。もう一度で戻る。</p></div>
+      <div class="kcard"><div class="caps" aria-hidden="true"><kbd class="w">Space</kbd></div><p class="mn">乗せて押す</p><h3>大きく・小さく</h3><p>パネルに乗せて押すと、ウィンドウに。</p></div>
+    </div>
+    <ul class="kbd-more">
+      <li><strong>組み合わせは変えられる</strong>設定で、押し直すだけ。ほかのアプリと重なっていたら知らせます。</li>
+      <li><strong>はじめのガイドも、キーで</strong>初めて開いたとき、4つのキーを実際に押して覚えます。</li>
+      <li><strong>許可はいらない</strong>アクセシビリティの許可なしで、最初から効きます。</li>
+    </ul>
   </section>
 
   <!-- ========== try: erase the noise ========== -->
   <section class="sec wrap try" id="try" aria-labelledby="try-title">
     <div class="sec-head">
-      <p class="eyebrow">( try / erase the noise )</p>
-      <div class="sec-title"><h2 id="try-title">押して、消してみる。</h2></div>
-      <p class="sec-lead">Mac の画面の端に、静かに浮かぶ小さなタイマー。数えるのは、<strong>いま、どれだけ続けているか</strong>だけです。</p>
+      <p class="eyebrow"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1l1.6 4.4L14 7l-4.4 1.6L8 13l-1.6-4.4L2 7l4.4-1.6z"/></svg>erase the noise</p>
+      <h2 id="try-title">押して、消してみる。</h2>
+      <p class="lead">集中を助けるはずのタイマーに、いつのまにか増えていたもの。数えるのは<strong>いま、どれだけ続けているか</strong>だけで十分です。</p>
     </div>
     <div class="stage-wrap">
       <div class="stage-bar">
         <span class="stage-count"><span class="dot" aria-hidden="true"></span><span id="noise-count">画面のノイズ <span class="n">6</span></span></span>
-        <button class="erase-btn" id="erase-all" type="button">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h12"/></svg>
-          <span>ノイズを消す</span>
-        </button>
+        <button class="btn btn-ink" id="erase-all" type="button"><span>ノイズを消す</span></button>
       </div>
       <div class="stage" id="stage">
         <div class="doc" aria-hidden="true"><i style="width:52%"></i><i style="width:78%"></i><i style="width:64%"></i><i style="width:84%"></i><i style="width:40%"></i><i style="width:70%"></i><i style="width:58%"></i><i style="width:88%"></i><i style="width:46%"></i><i style="width:72%"></i><i style="width:60%"></i><i style="width:80%"></i><i style="width:36%"></i><i style="width:66%"></i></div>
-
-        <div class="panel hide-label hide-controls" id="hero-panel" role="img" aria-label="Quiet のパネル。今回の経過時間と、貯まった休憩の長さだけを表示している">
-          <div class="p-bar" aria-hidden="true"><b></b></div>
+        <div class="panel" role="img" aria-label="Quiet のパネル。今回の経過時間と、貯まった休憩の長さだけを表示している">
+          <div class="p-bar" aria-hidden="true"><b style="width:84%"></b></div>
           <div class="p-mid" aria-hidden="true">
             <div class="p-label">集中</div>
             <div class="p-time">21:05</div>
-            <div class="p-pill"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 4h9v4.5A3.5 3.5 0 017.5 12h-2A3.5 3.5 0 012 8.5zM11 5h1.2A1.8 1.8 0 0114 6.8v.4A1.8 1.8 0 0112.2 9H11V8h1.2a.8.8 0 00.8-.8v-.4a.8.8 0 00-.8-.8H11zM1 13.2h11v1H1z"/></svg><span class="brk">休憩 +04:13</span></div>
-          </div>
-          <div class="p-controls" aria-hidden="true">
-            <span class="cbtn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8a5 5 0 1 0 1.5-3.5M3 2v3h3"/></svg></span>
-            <span class="cbtn pro"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></svg></span>
-            <span class="cbtn"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 4h9v4.5A3.5 3.5 0 017.5 12h-2A3.5 3.5 0 012 8.5zM11 5h1.2A1.8 1.8 0 0114 6.8v.4A1.8 1.8 0 0112.2 9H11V8h1.2a.8.8 0 00.8-.8v-.4a.8.8 0 00-.8-.8H11z"/></svg></span>
+            <div class="p-pill"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 4h9v4.5A3.5 3.5 0 017.5 12h-2A3.5 3.5 0 012 8.5zM11 5h1.2A1.8 1.8 0 0114 6.8v.4A1.8 1.8 0 0112.2 9H11V8h1.2a.8.8 0 00.8-.8v-.4a.8.8 0 00-.8-.8H11zM1 13.2h11v1H1z"/></svg><span>休憩 +04:13</span></div>
           </div>
         </div>
 
@@ -791,6 +429,7 @@ details.more p { font-size: var(--fs-ui); color: var(--color-sub); margin-top: 8
           <span class="n-body"><span class="n-q st">今日は何分できた？</span><span class="n-small">まだ目標に届いていません</span></span>
         </button>
 
+
         <div class="quiet-cap" id="quiet-cap" aria-hidden="true">
           <p>ぜんぶ消したら、<em>静けさ</em>が残った。<br class="br-sp">だから、Quiet。</p>
         </div>
@@ -799,49 +438,28 @@ details.more p { font-size: var(--fs-ui); color: var(--color-sub); margin-top: 8
     </div>
   </section>
 
-  <!-- ========== 01 erased ========== -->
+  <!-- ========== erased ========== -->
   <section class="sec wrap" id="erased" aria-labelledby="erased-title">
     <div class="sec-head">
-      <p class="eyebrow">( 01 / erased )</p>
-      <div class="sec-title"><span class="num" aria-hidden="true">01.</span><h2 id="erased-title">消したもの、残したもの</h2></div>
-      <p class="sec-lead">集中を助けるはずのタイマーに、いつのまにか集中を邪魔するものが増えていました。Quiet は、足すのではなく消すことで作っています。</p>
+      <p class="eyebrow"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1l1.6 4.4L14 7l-4.4 1.6L8 13l-1.6-4.4L2 7l4.4-1.6z"/></svg>erased</p>
+      <h2 id="erased-title">消したもの、残したもの。</h2>
+      <p class="lead">足すのではなく、消すことで作っています。</p>
     </div>
-    <div class="ledger-head" aria-hidden="true"><span>消したもの</span><span>残したもの</span></div>
     <ol class="ledger">
-      <li>
-        <p class="off"><span class="sr-only">消したもの：</span><span>25分で鳴るベル</span></p>
-        <span class="to" aria-hidden="true">→</span>
-        <div class="on"><h3>区切りは、自分で決める。</h3><p>フローモードは経過時間を数えるだけ。乗っているあいだは邪魔をせず、止めたところで休憩の長さを出します。</p></div>
-      </li>
-      <li>
-        <p class="off"><span class="sr-only">消したもの：</span><span>日別・週間の集計、セッション数、ストリーク</span></p>
-        <span class="to" aria-hidden="true">→</span>
-        <div class="on"><h3>今回の時間だけ。</h3><p>履歴を持ちません。アプリを閉じれば、今回の時間も消えます。昨日の自分と比べられることはありません。</p></div>
-      </li>
-      <li>
-        <p class="off"><span class="sr-only">消したもの：</span><span>「今日は何分できた？」</span></p>
-        <span class="to" aria-hidden="true">→</span>
-        <div class="on"><h3>看守ではなく、秘書。</h3><p>強制せず、提案する。罪悪感を煽りません。上限のリマインドは止めずに知らせるだけ。休憩にも、延ばす・小さくする・飛ばすの逃げ道があります。</p></div>
-      </li>
-      <li>
-        <p class="off"><span class="sr-only">消したもの：</span><span>画面を占領する窓、フォーカスを奪う入力欄</span></p>
-        <span class="to" aria-hidden="true">→</span>
-        <div class="on"><h3>端に浮かぶ、小さなパネル。</h3><p>すべての Space、ほかのアプリのフルスクリーンの上にも浮かびます。入力欄を置かないので、キーボードはいまの作業のまま。</p></div>
-      </li>
-      <li>
-        <p class="off"><span class="sr-only">消したもの：</span><span>アカウント、テレメトリ</span></p>
-        <span class="to" aria-hidden="true">→</span>
-        <div class="on"><h3>この Mac の中だけ。</h3><p>通信するのはアップデートの確認とダウンロードだけ。作業時間も利用データも、どこにも送りません。</p></div>
-      </li>
+      <li><p class="off"><span class="sr-only">消したもの：</span>25分で鳴るベル</p><span class="to" aria-hidden="true">→</span><div class="on"><h3>区切りは、自分で決める。</h3><p>フローモードは経過時間を数えるだけ。止めたところで休憩の長さを出します。</p></div></li>
+      <li><p class="off"><span class="sr-only">消したもの：</span>日別・週間の集計、ストリーク</p><span class="to" aria-hidden="true">→</span><div class="on"><h3>今回の時間だけ。</h3><p>履歴を持ちません。昨日の自分と比べられることはありません。</p></div></li>
+      <li><p class="off"><span class="sr-only">消したもの：</span>「今日は何分できた？」</p><span class="to" aria-hidden="true">→</span><div class="on"><h3>看守ではなく、秘書。</h3><p>強制せず、罪悪感を煽りません。休憩にも、縮める・延ばす・小さくする・飛ばすの逃げ道があります。</p></div></li>
+      <li><p class="off"><span class="sr-only">消したもの：</span>画面を占領する窓、入力欄</p><span class="to" aria-hidden="true">→</span><div class="on"><h3>端に浮かぶ、小さなパネル。</h3><p>すべてのデスクトップ、フルスクリーンの上にも。キーボードは、いまの作業のまま。</p></div></li>
+      <li><p class="off"><span class="sr-only">消したもの：</span>アカウント、テレメトリ</p><span class="to" aria-hidden="true">→</span><div class="on"><h3>この Mac の中だけ。</h3><p>通信はアップデートの確認とダウンロードだけ。作業時間はどこにも送りません。</p></div></li>
     </ol>
   </section>
 
-  <!-- ========== 02 presence ========== -->
+  <!-- ========== presence ========== -->
   <section class="sec wrap" id="presence" aria-labelledby="presence-title">
     <div class="sec-head">
-      <p class="eyebrow">( 02 / presence )</p>
-      <div class="sec-title"><span class="num" aria-hidden="true">02.</span><h2 id="presence-title">浮かんで、透けて、邪魔をしない。</h2></div>
-      <p class="sec-lead">パネルは、あなたとの距離で姿を変えます。触れたいときだけ現れて、計測中は背景に馴染む。下の模型は実物と同じ大きさです。</p>
+      <p class="eyebrow"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1l1.6 4.4L14 7l-4.4 1.6L8 13l-1.6-4.4L2 7l4.4-1.6z"/></svg>presence</p>
+      <h2 id="presence-title">浮かんで、透けて、邪魔をしない。</h2>
+      <p class="lead">触れたいときだけ現れて、計測中は背景に馴染む。下の模型は実物と同じ大きさです。</p>
     </div>
     <div class="two">
       <div>
@@ -863,17 +481,14 @@ details.more p { font-size: var(--fs-ui); color: var(--color-sub); margin-top: 8
               <li><i style="--i:1;--w:4%"></i></li>
               <li><i style="--w:3%"></i></li>
             </ol>
-            <p class="callout" id="callout" aria-hidden="true"><span><b>集中</b> · 不透明度 30%（既定・変更可）</span></p>
+            <p class="callout" id="callout" aria-hidden="true"><span><b>集中</b> · 透けて背景に馴染む</span></p>
             <div class="panel is-focus hide-label hide-controls" id="m-panel" role="group" aria-label="Quiet のパネル（触れる模型）">
               <div class="p-bar" id="m-bar"><b id="m-fill"></b></div>
               <div class="p-mid">
                 <div class="p-label" id="m-label">集中</div>
                 <div class="p-time" id="m-time">18:20</div>
                 <div class="p-detail" id="m-detail"></div>
-                <button type="button" class="p-pill" id="m-pill" aria-label="作業を終えて休憩へ">
-                  <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 4h9v4.5A3.5 3.5 0 017.5 12h-2A3.5 3.5 0 012 8.5zM11 5h1.2A1.8 1.8 0 0114 6.8v.4A1.8 1.8 0 0112.2 9H11V8h1.2a.8.8 0 00.8-.8v-.4a.8.8 0 00-.8-.8H11zM1 13.2h11v1H1z"/></svg>
-                  <span id="m-pill-t">休憩 +03:40</span>
-                </button>
+                <button type="button" class="p-pill" id="m-pill" aria-label="作業を終えて休憩へ"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 4h9v4.5A3.5 3.5 0 017.5 12h-2A3.5 3.5 0 012 8.5zM11 5h1.2A1.8 1.8 0 0114 6.8v.4A1.8 1.8 0 0112.2 9H11V8h1.2a.8.8 0 00.8-.8v-.4a.8.8 0 00-.8-.8H11zM1 13.2h11v1H1z"/></svg><span id="m-pill-t">休憩 +03:40</span></button>
               </div>
               <div class="p-controls" id="m-controls"></div>
             </div>
@@ -888,91 +503,89 @@ details.more p { font-size: var(--fs-ui); color: var(--color-sub); margin-top: 8
         <p class="sr-only" id="lg-live" aria-live="polite"></p>
       </div>
       <ul class="facts">
-        <li><span class="k">操作</span><div class="v"><strong>マウスを乗せると、操作がすべて出る</strong><span>開始・一時停止・リセット・休憩へ。ボタンはホバーが少し続いてから押せるので、通りすがりのクリックで止まりません。</span></div></li>
+        <li><span class="k">操作</span><div class="v"><strong>乗せると、操作がすべて出る</strong><span>ボタンは少し待ってから押せるので、通りすがりのクリックで止まりません。</span></div></li>
         <li><span class="k">待機</span><div class="v"><strong>何もしないと、数字と進捗バーだけ</strong><span>読むべきものしか置きません。</span></div></li>
-        <li><span class="k">集中</span><div class="v"><strong>計測中は、パネルが透けて背景に馴染む</strong><span>不透明度は設定で変えられます。マウスを乗せれば、すぐ戻ります。</span></div></li>
-        <li><span class="k">どこでも</span><div class="v"><strong>全 Space、フルスクリーンの上にも</strong><span>キーボードのフォーカスは奪いません。入力欄を置かない設計です。</span></div></li>
-        <li><span class="k">キー</span><div class="v"><strong><kbd>⌃⌥P</kbd> 開始 / 一時停止<br><kbd>⌃⌥T</kbd> パネルの表示 / 非表示</strong><span>メニューバーに常駐し、Dock にも出ます。設定・願い・仕組みのページは、別の母艦ウィンドウにまとめてあります。</span></div></li>
+        <li><span class="k">集中</span><div class="v"><strong>計測中は、透けて背景に馴染む</strong><span>透け方は設定で変えられます。乗せれば、すぐ戻ります。</span></div></li>
+        <li><span class="k">どこでも</span><div class="v"><strong>全デスクトップ、フルスクリーンの上にも</strong><span>キーボードのフォーカスは奪いません。入力欄を置かない設計です。</span></div></li>
+        <li><span class="k">大きく</span><div class="v"><strong>Space で、ウィンドウに</strong><span>大きなリングで今回の時間を見て、Space でパネルに戻ります。</span></div></li>
       </ul>
     </div>
   </section>
 
-  <!-- ========== 03 flow ========== -->
+  <!-- ========== flow ========== -->
   <section class="sec wrap" id="flow" aria-labelledby="flow-title">
     <div class="sec-head">
-      <p class="eyebrow">( 03 / flow )</p>
-      <div class="sec-title"><span class="num" aria-hidden="true">03.</span><h2 id="flow-title">区切りは、止めたところ。</h2></div>
-      <p class="sec-lead">25分で切られると、乗ってきたところで手が止まる。フローモードは経過を数えるだけで、止めたときに、やった分に見合う休憩を出します。</p>
+      <p class="eyebrow"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1l1.6 4.4L14 7l-4.4 1.6L8 13l-1.6-4.4L2 7l4.4-1.6z"/></svg>flow</p>
+      <h2 id="flow-title">区切りは、止めたところ。</h2>
+      <p class="lead">25分で切られると、乗ってきたところで手が止まる。フローモードは経過を数えるだけで、止めたときに、やった分に見合う休憩を出します。</p>
     </div>
     <div class="two">
-      <div class="calc">
-        <div class="calc-tab">作業 → 休憩</div>
-        <div class="calc-body">
-          <fieldset>
-            <legend>休憩の割合（既定は 1/5。設定で 1/3〜1/6）</legend>
-            <div class="chips">
-              <label class="chip"><input type="radio" name="ratio" value="3"><span>1/3</span></label>
-              <label class="chip"><input type="radio" name="ratio" value="4"><span>1/4</span></label>
-              <label class="chip"><input type="radio" name="ratio" value="5" checked><span>1/5</span></label>
-              <label class="chip"><input type="radio" name="ratio" value="6"><span>1/6</span></label>
-            </div>
-          </fieldset>
-          <table class="ctable" aria-label="作業時間と休憩の長さ">
-            <thead><tr><th scope="col">作業</th><th scope="col"><span class="sr-only">割合</span></th><th scope="col">休憩</th></tr></thead>
-            <tbody id="ctable" aria-live="polite">
-              <tr><td>25:00</td><td class="op">÷ 5</td><td class="res">05:00</td></tr>
-              <tr class="ex"><td>45:00</td><td class="op">÷ 5</td><td class="res">09:00</td></tr>
-              <tr><td>90:00</td><td class="op">÷ 5</td><td class="res">18:00</td></tr>
-            </tbody>
-          </table>
-          <p class="calc-note">任意で上限のリマインドも付けられます。止めずに、知らせるだけ。</p>
-        </div>
+      <div class="card calc">
+        <p class="calc-tab">作業 → 休憩</p>
+        <fieldset>
+          <legend>休憩の割合（既定は 1/5）</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="ratio" value="3"><span>1/3</span></label>
+            <label class="chip"><input type="radio" name="ratio" value="4"><span>1/4</span></label>
+            <label class="chip"><input type="radio" name="ratio" value="5" checked><span>1/5</span></label>
+            <label class="chip"><input type="radio" name="ratio" value="6"><span>1/6</span></label>
+          </div>
+        </fieldset>
+        <table class="ctable" aria-label="作業時間と休憩の長さ">
+          <thead><tr><th scope="col">作業</th><th scope="col"><span class="sr-only">割合</span></th><th scope="col">休憩</th></tr></thead>
+          <tbody id="ctable" aria-live="polite">
+            <tr><td>25:00</td><td class="op">÷ 5</td><td class="res">05:00</td></tr>
+            <tr class="ex"><td>45:00</td><td class="op">÷ 5</td><td class="res">09:00</td></tr>
+            <tr><td>90:00</td><td class="op">÷ 5</td><td class="res">18:00</td></tr>
+          </tbody>
+        </table>
+        <p class="calc-note">上限のリマインドも付けられます。止めずに、知らせるだけ。</p>
       </div>
       <ul class="modes" aria-label="4つのモード">
-        <li><div><h3>フロー <span class="pill on">既定</span></h3><p>経過時間をカウントアップ。止めたところで休憩を自動で算出します。</p></div><div class="readout" aria-hidden="true"><span class="big">47:12</span><span class="sm ac">休憩 +09:26</span></div></li>
-        <li><div><h3>ポモドーロ</h3><p>決まった区切りが合う日に。残り時間と、今回の経過を並べて表示。</p></div><div class="readout" aria-hidden="true"><span class="big">12:30</span><span class="sm ac">今回の経過 12:30</span></div></li>
-        <li><div><h3>タイマー</h3><p>任意の分数でカウントダウン。</p></div><div class="readout" aria-hidden="true"><span class="big">15:00</span><span class="sm">残り</span></div></li>
-        <li><div><h3>時計</h3><p>現在時刻だけ。何も計らない日も、パネルはそこに。</p></div><div class="readout" aria-hidden="true"><span class="big">14:32:08</span><span class="sm">現在時刻</span></div></li>
+        <li><div><h3>フロー <span class="pill">既定</span></h3><p>経過をカウントアップ。止めたら休憩を算出。</p></div><div class="readout" aria-hidden="true"><span class="big">47:12</span><span class="sm ac">休憩 +09:26</span></div></li>
+        <li><div><h3>ポモドーロ</h3><p>決まった区切りが合う日に。</p></div><div class="readout" aria-hidden="true"><span class="big">12:30</span><span class="sm ac">今回の経過 12:30</span></div></li>
+        <li><div><h3>タイマー</h3><p>好きな分数でカウントダウン。</p></div><div class="readout" aria-hidden="true"><span class="big">15:00</span><span class="sm">残り</span></div></li>
+        <li><div><h3>時計</h3><p>何も計らない日も、パネルはそこに。</p></div><div class="readout" aria-hidden="true"><span class="big">14:32:08</span><span class="sm">現在時刻</span></div></li>
       </ul>
     </div>
   </section>
 
-  <!-- ========== 04 break ========== -->
+  <!-- ========== break ========== -->
   <section class="sec wrap" id="break" aria-labelledby="break-title">
     <div class="sec-head">
-      <p class="eyebrow">( 04 / break )</p>
-      <div class="sec-title"><span class="num" aria-hidden="true">04.</span><h2 id="break-title">休むときは、画面ごと休む。</h2></div>
-      <p class="sec-lead">休憩は、通知を閉じて終わりにしない。つながっているすべてのディスプレイが「ひと休み」に切り替わります。それでも、閉じ込めはしません。</p>
+      <p class="eyebrow"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 4h9v4.5A3.5 3.5 0 017.5 12h-2A3.5 3.5 0 012 8.5zM11 5h1.2A1.8 1.8 0 0114 6.8v.4A1.8 1.8 0 0112.2 9H11V8h1.2a.8.8 0 00.8-.8v-.4a.8.8 0 00-.8-.8H11zM1 13.2h11v1H1z"/></svg>break</p>
+      <h2 id="break-title">休むときは、画面ごと休む。</h2>
+      <p class="lead">つながっているすべてのディスプレイが「ひと休み」に変わります。それでも、閉じ込めはしません。</p>
     </div>
     <div class="two">
       <figure style="margin:0">
         <div class="schem">
           <div class="displays" aria-hidden="true">
-            <div class="disp"><span class="h">ひと休み</span><span class="t">09:00</span><span class="w">今回の集中 45:00</span><span class="ps"><span>+5分</span><span>小さく</span><span>スキップ</span></span></div>
+            <div class="disp"><span class="h">ひと休み</span><span class="t">09:00</span><span class="w">今回の集中 45:00</span><span class="ps"><span>−5分</span><span>+5分</span><span>小さく</span><span>スキップ</span></span></div>
             <div class="disp sm"><span class="h">ひと休み</span><span class="t">09:00</span></div>
           </div>
           <div class="schem-foot">
-            <p>全ディスプレイを、墨色の半透明の幕が覆います。</p>
-            <button class="btn btn-primary" type="button" id="try-break">休憩画面を見てみる <span class="arrow" aria-hidden="true">→</span></button>
+            <p>全ディスプレイを、淡い空色の幕が覆います。</p>
+            <button class="btn btn-ink" type="button" id="try-break">休憩画面を見てみる <span aria-hidden="true">→</span></button>
           </div>
         </div>
         <figcaption class="sr-only">休憩画面の見取り図。メインとサブのディスプレイの両方に「ひと休み」と残り時間が出る。</figcaption>
       </figure>
       <ul class="facts">
-        <li><span class="k">全画面</span><div class="v"><strong>全ディスプレイを覆う、全画面の休憩画面</strong><span>今回の集中時間を添えて表示します。</span></div></li>
-        <li><span class="k">逃げ道</span><div class="v"><strong>+5分 / 小さく / スキップ</strong><span>延ばすことも、小さくしてそのまま続けることも、飛ばすこともできます。</span></div></li>
+        <li><span class="k">全画面</span><div class="v"><strong>全ディスプレイを覆う休憩画面</strong><span>今回の集中時間を添えて。</span></div></li>
+        <li><span class="k">調整</span><div class="v"><strong>−5分 / +5分 / 小さく / スキップ</strong><span>ボタン1つで、縮める・延ばす・小さくして続ける・飛ばす。</span></div></li>
         <li><span class="k">入力</span><div class="v"><strong>クリックは遮る。キーボードは奪わない</strong><span>打ちかけの文字が、よそへ飛ぶことはありません。</span></div></li>
-        <li><span class="k">会議中</span><div class="v"><strong>マイクを使っているあいだは、全画面にしない</strong><span>会議や通話の最中は、全画面化を見送ります。</span></div></li>
-        <li><span class="k">合図</span><div class="v"><strong>終わったら、音とシステム通知で知らせる</strong><span>パネルを見ていなくても、区切りはわかります。</span></div></li>
+        <li><span class="k">会議中</span><div class="v"><strong>マイクを使っている間は、全画面にしない</strong><span>通話の最中は見送ります。</span></div></li>
+        <li><span class="k">合図</span><div class="v"><strong>終わったら、音と通知で知らせる</strong><span>パネルを見ていなくても、区切りがわかります。</span></div></li>
       </ul>
     </div>
   </section>
 
-  <!-- ========== 05 nothing ========== -->
+  <!-- ========== nothing ========== -->
   <section class="sec wrap" id="nothing" aria-labelledby="nothing-title">
     <div class="sec-head">
-      <p class="eyebrow">( 05 / nothing )</p>
-      <div class="sec-title"><span class="num" aria-hidden="true">05.</span><h2 id="nothing-title">数えない。比べない。残さない。</h2></div>
+      <p class="eyebrow"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1l1.6 4.4L14 7l-4.4 1.6L8 13l-1.6-4.4L2 7l4.4-1.6z"/></svg>nothing</p>
+      <h2 id="nothing-title">数えない。比べない。残さない。</h2>
     </div>
     <div class="two">
       <ul class="keep-list" aria-label="Quiet が持たないもの">
@@ -985,41 +598,42 @@ details.more p { font-size: var(--fs-ui); color: var(--color-sub); margin-top: 8
         <li class="keep"><span class="item">設定</span><span class="v">これだけ保存する</span></li>
       </ul>
       <div class="prose">
-        <p class="quote">記録を持たないから、送るものもない。</p>
-        <p>Quiet は、あなたの Mac の中だけで動きます。外と通信するのは、新しい版があるかの確認とダウンロードだけ（GitHub 上の更新情報を取りにいきます）。作業時間や利用データは、どこにも送りません。</p>
+        <p class="quote">記録を持たないから、<br>送るものもない。</p>
+        <p>Quiet は、あなたの Mac の中だけで動きます。外と通信するのは、新しい版があるかの確認とダウンロードだけ（GitHub 上の更新情報を取りにいきます）。</p>
         <p>新しい版が見つかると、アプリがお知らせします。入れるかどうかは、あなたが決めてから。</p>
-        <p class="s">無料で、ソースはすべて <a href="https://github.com/imutaroh/pomo">GitHub</a> で公開しています（MIT ライセンス）。</p>
+        <p>無料で、ソースはすべて <a href="https://github.com/imutaroh/pomo">GitHub</a> で公開しています（MIT ライセンス）。</p>
       </div>
     </div>
   </section>
 
-  <!-- ========== 06 faq ========== -->
+  <!-- ========== faq ========== -->
   <section class="sec wrap" id="faq" aria-labelledby="faq-title">
-    <div class="sec-head">
-      <p class="eyebrow">( 06 / faq )</p>
-      <div class="sec-title"><span class="num" aria-hidden="true">06.</span><h2 id="faq-title">よくある質問</h2></div>
+    <div class="sec-head c">
+      <p class="eyebrow"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1l1.6 4.4L14 7l-4.4 1.6L8 13l-1.6-4.4L2 7l4.4-1.6z"/></svg>faq</p>
+      <h2 id="faq-title">よくある質問</h2>
     </div>
     <div class="faq">
       <details><summary>いつ使えるようになりますか？</summary><div class="a"><p>いま、公開に向けて準備しています。使えるようになったら、このページでお知らせします。無料で配る予定です。</p></div></details>
-      <details><summary>記録が残らないのは、不便ではありませんか？</summary><div class="a"><p>記録やグラフを見ること自体が、集中の妨げになることがあります。Quiet が見せるのは「今回どれだけやったか」だけです。日別・週間の集計、セッション数、メモ、検索、ストリークはありません。保存するのは設定だけで、アプリを閉じれば今回の時間も消えます。</p></div></details>
-      <details><summary>通知や音は出ますか？</summary><div class="a"><p>出ます。終わったときに、音とシステム通知で知らせます。休憩は全画面の休憩画面になります（マイク使用中は全画面化を見送ります）。</p></div></details>
-      <details><summary>どんな通信をしますか？</summary><div class="a"><p>アップデートの確認とダウンロードだけです（GitHub 上の更新情報を取得します）。作業時間や利用データはどこにも送りません。アカウントもテレメトリもありません。</p></div></details>
-      <details><summary>アップデートは勝手に入りますか？</summary><div class="a"><p>いいえ。アプリが新しい版を確認してお知らせし、あなたが承認するとインストールされます。</p></div></details>
+      <details><summary>最初に設定は必要ですか？</summary><div class="a"><p>いりません。開いたらすぐ使えます。ログイン時の起動は最初から有効で、通知の許可は最初の作業が終わる直前に一度だけ聞きます。ショートカットにも、アクセシビリティの許可はいりません。</p></div></details>
+      <details><summary>記録が残らないのは、不便ではありませんか？</summary><div class="a"><p>記録やグラフを見ること自体が、集中の妨げになることがあります。Quiet が見せるのは「今回どれだけやったか」だけです。保存するのは設定だけで、アプリを閉じれば今回の時間も消えます。</p></div></details>
+      <details><summary>ショートカットは変えられますか？</summary><div class="a"><p>変えられます。設定で組み合わせを押し直すだけです。ほかのアプリと重なって効いていないときは、その場で知らせます。</p></div></details>
+      <details><summary>どんな通信をしますか？</summary><div class="a"><p>アップデートの確認とダウンロードだけです。作業時間や利用データはどこにも送りません。アカウントもテレメトリもありません。</p></div></details>
+      <details><summary>アップデートは勝手に入りますか？</summary><div class="a"><p>いいえ。アプリが新しい版をお知らせし、あなたが承認するとインストールされます。</p></div></details>
       <details><summary>Intel の Mac で使えますか？</summary><div class="a"><p>使えません。Apple Silicon（M1 以降）、macOS 14 以降の専用です。</p></div></details>
     </div>
   </section>
 
-  <section class="closing" aria-label="結び">
-    <p class="big"><span>ノイズを消した。</span>残ったのは、<br class="br-sp">いまの時間だけ。</p>
-    <p class="soon"><span class="soon-dot" aria-hidden="true"></span>近日公開</p>
-    <p class="req-line">無料 · MIT · macOS 14+ · Apple Silicon</p>
+  <section class="closing wrap" aria-label="結び">
+    <p class="big"><span>ノイズを消した。</span><br>残ったのは、<br class="br-sp">いまの時間だけ。</p>
+    <p class="soon"><span class="dot" aria-hidden="true"></span>近日公開</p>
+    <p class="req">無料 · MIT · macOS 14+ · Apple Silicon</p>
   </section>
 </main>
 
 <footer class="site-foot">
   <div class="wrap">
-    <a class="logo" href="./"><img src="icon.png" alt="" width="30" height="30">Quiet</a>
-    <nav aria-label="外部リンク">
+    <a class="logo" href="./"><img src="icon.png" alt="" width="28" height="28">Quiet</a>
+    <nav aria-label="リンク">
       <a href="./guide.html">使い方</a>
       <a href="https://github.com/imutaroh/pomo">GitHub</a>
       <a href="https://imutaro.com">作者 imutaro</a>
@@ -1034,15 +648,14 @@ details.more p { font-size: var(--fs-ui); color: var(--color-sub); margin-top: 8
   <p class="o-time" id="o-time">09:00</p>
   <p class="o-worked" id="o-worked">今回の集中 45:00</p>
   <div class="o-bar" aria-hidden="true"><b id="o-fill"></b></div>
-  <p class="o-note">画面から目を離して、少し伸びをしよう</p>
   <div class="o-btns">
+    <button type="button" class="pill-btn" data-o="shorten">−5分</button>
     <button type="button" class="pill-btn" data-o="extend">+5分</button>
     <button type="button" class="pill-btn" data-o="collapse">小さく</button>
     <button type="button" class="pill-btn" data-o="skip">スキップ</button>
   </div>
   <p class="o-foot">これは見本です · Esc で閉じる</p>
 </div>
-
 <script>
 (function () {
   "use strict";
@@ -1051,19 +664,73 @@ details.more p { font-size: var(--fs-ui); color: var(--color-sub); margin-top: 8
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function fmt(s) { s = Math.max(0, Math.round(s)); return pad(Math.floor(s / 60)) + ":" + pad(s % 60); }
 
-  /* ================= hero panel: ticks only while hovered ================= */
+  /* ================= hero: 本物と同じキーで動くパネル（#86） ================= */
   (function () {
-    var el = $("hero-panel"), sec = 21 * 60 + 5, timer = null;
-    var t = el.querySelector(".p-time"), b = el.querySelector(".brk"), bar = el.querySelector(".p-bar b");
-    function render() { t.textContent = fmt(sec); b.textContent = "休憩 +" + fmt(Math.floor(sec / 5)); bar.style.width = Math.min(100, sec / 1500 * 100) + "%"; }
-    el.addEventListener("pointerenter", function (e) {
-      if (e.pointerType === "touch") return;
-      el.classList.remove("hide-label", "hide-controls");
-      if (!timer) timer = setInterval(function () { sec++; render(); }, 1000);
+    var desk = $("desk");
+    var Q = { phase: "idle", paused: false, elapsed: 0, brkRemain: 0, brkTotal: 0, lastWork: 0, hidden: false, big: false };
+    var timer = 0, over = false, RING = 552.9;
+    function bank() { return Math.max(60, Math.floor(Q.elapsed / 5)); }
+    function render() {
+      var label = "いつでもどうぞ", status = "待機中", time = "00:00", prog = 0, sub = "フロー";
+      if (Q.phase === "work") { label = Q.paused ? "一時停止" : "集中"; status = Q.paused ? "一時停止中" : "集中しています"; time = fmt(Q.elapsed); prog = Math.min(1, Q.elapsed / 1500); sub = "休憩 +" + fmt(bank()); }
+      if (Q.phase === "break") { label = Q.paused ? "一時停止" : "休憩"; status = Q.paused ? "一時停止中" : "休憩中"; time = fmt(Q.brkRemain); prog = Q.brkTotal ? 1 - Q.brkRemain / Q.brkTotal : 0; sub = "今回の集中 " + fmt(Q.lastWork); }
+      $("qp-label").textContent = label;
+      $("qp-time").textContent = time;
+      $("qp-fill").style.width = (prog * 100).toFixed(1) + "%";
+      $("qp-bar").classList.toggle("is-idle", Q.phase === "idle");
+      $("qp-pill").hidden = Q.phase !== "work";
+      $("qp-pill-t").textContent = "休憩 +" + fmt(bank());
+      $("qw-status").textContent = status;
+      $("qw-time").textContent = time;
+      $("qw-sub").textContent = sub;
+      $("qw-ring").setAttribute("stroke-dashoffset", (RING * (1 - prog)).toFixed(1));
+      desk.classList.toggle("is-hidden", Q.hidden);
+      desk.classList.toggle("is-big", Q.big);
+      desk.classList.toggle("is-running", Q.phase !== "idle" && !Q.paused);
+      $("k-play-t").textContent = Q.phase === "idle" ? "始める" : (Q.paused ? "再開" : "止める");
+      $("k-panel-t").textContent = Q.hidden ? "出す" : "隠す";
+      $("k-space-t").textContent = Q.big ? "小さく" : "大きく";
+      return status;
+    }
+    function loop() {
+      var on = Q.phase !== "idle" && !Q.paused && !document.hidden;
+      if (on && !timer) timer = setInterval(tick, 1000);
+      if (!on && timer) { clearInterval(timer); timer = 0; }
+    }
+    function tick() {
+      if (Q.phase === "work") Q.elapsed += 1;
+      else if (Q.phase === "break") { Q.brkRemain -= 1; if (Q.brkRemain <= 0) { Q.phase = "idle"; Q.elapsed = 0; } }
+      render(); loop();
+    }
+    var actions = {
+      play: function () { if (Q.phase === "idle") { Q.phase = "work"; Q.elapsed = 0; Q.paused = false; } else Q.paused = !Q.paused; if (Q.hidden) Q.hidden = false; },
+      brk: function () { if (Q.phase !== "work") return; Q.lastWork = Q.elapsed; Q.brkTotal = Q.brkRemain = bank(); Q.phase = "break"; Q.paused = false; Q.elapsed = 0; },
+      panel: function () { Q.hidden = !Q.hidden; if (Q.hidden) Q.big = false; },
+      space: function () { if (!Q.hidden) Q.big = !Q.big; }
+    };
+    var litTimers = {};
+    function fire(name) {
+      actions[name]();
+      var k = document.querySelector('[data-key="' + name + '"]');
+      if (k) { k.classList.add("is-lit"); clearTimeout(litTimers[name]); litTimers[name] = setTimeout(function () { k.classList.remove("is-lit"); }, 260); }
+      var s = render(); loop();
+      $("q-live").textContent = Q.hidden ? "パネルを隠しました" : (Q.big ? "ウィンドウ: " : "パネル: ") + s;
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("[data-key]"), function (b) {
+      b.addEventListener("click", function () { fire(b.getAttribute("data-key")); });
     });
-    el.addEventListener("pointerleave", function () {
-      el.classList.add("hide-label", "hide-controls");
-      clearInterval(timer); timer = null;
+    desk.addEventListener("pointerenter", function () { over = true; });
+    desk.addEventListener("pointerleave", function () { over = false; });
+    document.addEventListener("visibilitychange", loop);
+    document.addEventListener("keydown", function (e) {
+      if (!$("brk").hidden || e.metaKey || e.repeat) return;
+      var t = e.target, tag = t && t.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
+      var combo = e.ctrlKey && e.altKey && !e.shiftKey, bare = !e.ctrlKey && !e.altKey && !e.shiftKey;
+      var map = { KeyP: "play", KeyB: "brk", KeyT: "panel" };
+      if (map[e.code] && (combo || bare)) { e.preventDefault(); fire(map[e.code]); return; }
+      /* Space は実物と同じく、パネル（見本）に乗せているときだけ。それ以外はページのスクロールのまま */
+      if (e.code === "Space" && bare && over && tag !== "BUTTON" && tag !== "SUMMARY" && tag !== "A") { e.preventDefault(); fire("space"); }
     });
     render();
   })();
@@ -1147,6 +814,7 @@ details.more p { font-size: var(--fs-ui); color: var(--color-sub); margin-top: 8
     pause: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></svg>',
     play: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.6v10.8a.6.6 0 00.9.5l8.4-5.4a.6.6 0 000-1L5.4 2.1a.6.6 0 00-.9.5z"/></svg>',
     cup: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 4h9v4.5A3.5 3.5 0 017.5 12h-2A3.5 3.5 0 012 8.5zM11 5h1.2A1.8 1.8 0 0114 6.8v.4A1.8 1.8 0 0112.2 9H11V8h1.2a.8.8 0 00.8-.8v-.4a.8.8 0 00-.8-.8H11zM1 13.2h11v1H1z"/></svg>',
+    minus5: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3.5 6.5A5 5 0 1013 9"/><path d="M3 2.8v3.8h3.8" stroke-linejoin="round"/><path d="M6 8h4"/></svg>',
     plus5: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12.5 6.5A5 5 0 103 9"/><path d="M13 2.8v3.8H9.2" stroke-linejoin="round"/><path d="M8 6v4M6 8h4"/></svg>',
     skip: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 3.2v9.6a.5.5 0 00.8.4L10 8.4a.5.5 0 000-.8L3.8 2.8a.5.5 0 00-.8.4z"/><rect x="11" y="3" width="2" height="10" rx=".8"/></svg>'
   };
@@ -1159,7 +827,7 @@ details.more p { font-size: var(--fs-ui); color: var(--color-sub); margin-top: 8
     function b(act, icon, label, pro) { return '<button type="button" class="cbtn' + (pro ? " pro" : "") + '" data-act="' + act + '" aria-label="' + label + '">' + ICON[icon] + "</button>"; }
     if (st.phase === "idle") return b("start", "play", "作業を開始", true);
     if (st.phase === "work") return b("reset", "reset", "リセット") + b("pause", st.paused ? "play" : "pause", st.paused ? "再開" : "一時停止", true) + b("finish", "cup", "作業を終えて休憩へ");
-    return b("extend", "plus5", "休憩を5分延長") + b("pause", st.paused ? "play" : "pause", st.paused ? "再開" : "一時停止", true) + b("skip", "skip", "休憩をスキップ");
+    return b("shorten", "minus5", "休憩を5分縮める") + b("pause", st.paused ? "play" : "pause", st.paused ? "再開" : "一時停止", true) + b("extend", "plus5", "休憩を5分延長") + b("skip", "skip", "休憩をスキップ");
   }
   var lastKey = "";
   function render() {
@@ -1185,7 +853,7 @@ details.more p { font-size: var(--fs-ui); color: var(--color-sub); margin-top: 8
     var key = st.phase + st.paused;
     if (key !== lastKey) { $("m-controls").innerHTML = controlsFor(); lastKey = key; }
 
-    var co = { op: "<b>操作</b> · ボタンは少し待ってから押せる", st: "<b>待機</b> · 数字と進捗バーだけ", fo: "<b>集中</b> · 不透明度 30%（既定・変更可）" };
+    var co = { op: "<b>操作</b> · ボタンは少し待ってから押せる", st: "<b>待機</b> · 数字と進捗バーだけ", fo: "<b>集中</b> · 透けて背景に馴染む" };
     $("callout").firstElementChild.innerHTML = co[presence];
     var map = { op: "lg-op", st: "lg-st", fo: "lg-fo" };
     Object.keys(map).forEach(function (k) { $(map[k]).classList.toggle("is-now", k === presence); });
@@ -1193,6 +861,7 @@ details.more p { font-size: var(--fs-ui); color: var(--color-sub); margin-top: 8
     if ($("lg-live").textContent !== txt[presence] && !st.overlay) $("lg-live").textContent = txt[presence];
 
     $("o-time").textContent = fmt(st.brkRemain);
+    ov.querySelector('[data-o="shorten"]').disabled = st.brkRemain <= 60;
     $("o-worked").textContent = "今回の集中 " + fmt(st.lastWork);
     $("o-fill").style.width = (st.brkTotal ? (1 - st.brkRemain / st.brkTotal) * 100 : 0).toFixed(1) + "%";
   }
@@ -1261,6 +930,12 @@ details.more p { font-size: var(--fs-ui); color: var(--color-sub); margin-top: 8
     var to = opener && document.contains(opener) ? opener : $("try-break");
     try { to.focus({ preventScroll: true }); } catch (e) { to.focus(); }
   }
+  /* 実物どおり: 最大5分縮め、残りは最低1分残す */
+  function shorten() {
+    if (st.brkRemain <= 60) return;
+    var cut = Math.min(300, st.brkRemain - 60);
+    st.brkRemain -= cut; st.brkTotal = Math.max(st.brkRemain, st.brkTotal - cut);
+  }
   function act(a) {
     if (a === "start") { st.phase = "work"; st.paused = false; st.elapsed = 0; }
     else if (a === "pause") st.paused = !st.paused;
@@ -1274,6 +949,7 @@ details.more p { font-size: var(--fs-ui); color: var(--color-sub); margin-top: 8
       return;
     }
     else if (a === "extend") { st.brkRemain += 300; st.brkTotal += 300; }
+    else if (a === "shorten") shorten();
     else if (a === "skip") { st.phase = "idle"; st.paused = false; st.elapsed = 0; }
     render();
   }
@@ -1287,6 +963,7 @@ details.more p { font-size: var(--fs-ui); color: var(--color-sub); margin-top: 8
     var b = e.target.closest("[data-o]"); if (!b || b.disabled) return;
     var a = b.getAttribute("data-o");
     if (a === "extend") { st.brkRemain += 300; st.brkTotal += 300; render(); }
+    else if (a === "shorten") { shorten(); render(); }
     else if (a === "collapse") { closeOverlay(); render(); }
     else if (a === "skip") { st.phase = "idle"; st.paused = false; st.elapsed = 0; closeOverlay(); render(); }
   });

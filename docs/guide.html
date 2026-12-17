@@ -7,71 +7,34 @@
 <meta name="description" content="Quiet の4つのモード、休憩、パネル、キーボード操作の早見表。">
 <link rel="canonical" href="https://quiet.imutaro.com/guide.html">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#fafbfc">
+<meta name="theme-color" content="#fcfeff">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+JP:wght@400;500;700&family=Playfair+Display:wght@700&family=Zen+Old+Mincho:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
 <style>
-/* トップ（index.html）と同じトークン。アプリから外した説明の置き場（#86） */
-:root {
-  color-scheme: light;
-  --color-bg: #fafbfc;
-  --color-ink: #1a2330;
-  --color-sub: #5b6572;
-  --color-accent: #0087a8;
-  --color-line: #e3e8ed;
-  --color-code-bg: #f0f3f6;
-  --color-accent-text: #005f77;
-  --color-surface: #ffffff;
-  --font-serif-stack: "Playfair Display", "Zen Old Mincho", serif;
-  --font-body: "IBM Plex Sans JP", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
-  --gutter: 32px;
-}
-@media (max-width: 640px) { :root { --gutter: 16px; } }
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--color-bg); color: var(--color-ink); font-family: var(--font-body); font-size: 16px; line-height: 1.85; letter-spacing: .02em; -webkit-font-smoothing: antialiased; }
-h1, h2 { font-family: var(--font-serif-stack); font-weight: 700; font-feature-settings: "palt"; margin: 0; word-break: keep-all; }
-p { margin: 0; }
-a { color: var(--color-accent-text); text-underline-offset: 3px; text-decoration-thickness: 1px; }
-a:hover { color: var(--color-accent); }
-:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 2px; }
-.skip { position: absolute; left: 16px; top: -48px; background: var(--color-surface); border: 1px solid var(--color-line); padding: 6px 12px; z-index: 50; font-size: 14px; }
-.skip:focus { top: 12px; }
-.wrap { max-width: calc(720px + var(--gutter) * 2); margin: 0 auto; padding: 0 var(--gutter); }
-.site-head { border-bottom: 1px solid var(--color-line); }
-.site-head .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; max-width: calc(1040px + var(--gutter) * 2); }
-.logo { display: inline-flex; align-items: center; gap: 10px; color: var(--color-ink); text-decoration: none; font-family: var(--font-serif-stack); font-weight: 700; font-size: .95rem; }
-.logo img { width: 30px; height: 30px; margin: -2px; }
-.head-nav { display: flex; gap: 20px; font-size: 14px; }
-.head-nav a { color: var(--color-sub); text-decoration: none; }
-.head-nav a:hover { color: var(--color-ink); }
-.page-title { padding: 72px 0 24px; }
-.page-title h1 { font-size: 2.4rem; line-height: 1.3; }
-.toc { display: flex; flex-wrap: wrap; gap: 8px 20px; padding-bottom: 56px; border-bottom: 1px solid var(--color-line); font-size: 14px; }
-.sec { padding: 56px 0; border-bottom: 1px solid var(--color-line); }
-.sec:last-of-type { border-bottom: 0; }
-.sec h2 { font-size: 1.6rem; line-height: 1.4; margin-bottom: 24px; }
-.num { font-family: var(--font-mono); font-size: 13px; color: var(--color-accent-text); margin-right: 10px; letter-spacing: 0; }
-dl { margin: 0; display: grid; grid-template-columns: 9.5em 1fr; gap: 14px 24px; }
-dt { font-weight: 700; }
-dd { margin: 0; color: var(--color-sub); }
-@media (max-width: 640px) { dl { grid-template-columns: 1fr; gap: 2px; } dd { margin-bottom: 14px; } }
+/* 使い方。トークンと見出し・ヘッダー・フッターは site.css（トップと共通） */
+.doc { max-width: calc(760px + var(--gutter) * 2); }
+.page-title { padding: 64px 0 20px; }
+.page-title h1 { font-size: clamp(2.2rem, 6vw, 3.2rem); line-height: 1.2; margin-top: 12px; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 24px; }
+.toc a { padding: 6px 14px; border-radius: 999px; background: var(--gray); color: var(--btn); font-size: 14px; font-weight: 700; text-decoration: none; }
+.toc a:hover { background: #e4e9ec; color: var(--ink); }
+.sec { margin-top: 28px; padding: 28px; border-radius: var(--r-card); background: var(--sky); }
+.sec h2 { font-size: 1.45rem; line-height: 1.4; margin-bottom: 20px; }
+.num { font-family: var(--round); font-size: 14px; color: var(--accent-ink); margin-right: 10px; }
+dl { margin: 0; display: grid; grid-template-columns: 9em 1fr; gap: 14px 24px; }
+dt { font-weight: 800; }
+dd { margin: 0; color: var(--sub); }
+@media (max-width: 640px) { .sec { padding: 22px 18px; } dl { grid-template-columns: 1fr; gap: 2px; } dd { margin-bottom: 14px; } }
 .keys { width: 100%; border-collapse: collapse; font-size: 15px; }
-.keys th, .keys td { text-align: left; padding: 12px 0; border-bottom: 1px solid var(--color-line); vertical-align: top; }
-.keys th { font-weight: 500; color: var(--color-sub); font-size: 13px; }
-.keys td:first-child { width: 11em; white-space: nowrap; }
+.keys th, .keys td { text-align: left; padding: 12px 0; border-bottom: 1px solid rgba(0,111,174,.12); vertical-align: top; }
+.keys th { font-weight: 800; color: var(--sub); font-size: 12px; }
+.keys td:first-child { width: 10em; white-space: nowrap; }
 .keys tr:last-child td { border-bottom: 0; }
-.keys b { color: var(--color-accent-text); }
-kbd { display: inline-block; min-width: 1.8em; padding: 1px 6px; margin-right: 3px; border: 1px solid var(--color-line); border-bottom-width: 2px; border-radius: 6px; background: var(--color-surface); font-family: var(--font-mono); font-size: 13px; text-align: center; letter-spacing: 0; }
-.note { margin-top: 18px; color: var(--color-sub); font-size: 15px; }
+.keys b { color: var(--accent-ink); font-weight: 900; }
+.note { margin-top: 14px; color: var(--sub); font-size: 15px; }
 .note + .note { margin-top: 8px; }
-.site-foot { border-top: 1px solid var(--color-line); padding: 32px 0 48px; margin-top: 40px; }
-.site-foot .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; max-width: calc(1040px + var(--gutter) * 2); }
-.site-foot nav { display: flex; gap: 20px; font-size: 14px; }
-.site-foot small { color: var(--color-sub); font-size: 12px; }
+.sec p { color: var(--sub); }
 </style>
 </head>
 <body>
@@ -79,10 +42,7 @@ kbd { display: inline-block; min-width: 1.8em; padding: 1px 6px; margin-right: 3
 
 <header class="site-head">
   <div class="wrap">
-    <a class="logo" href="./" aria-label="Quiet トップ">
-      <img src="icon.png" alt="" width="30" height="30">
-      Quiet <small>for macOS</small>
-    </a>
+    <a class="logo" href="./" aria-label="Quiet トップ"><img src="icon.png" alt="" width="28" height="28">Quiet</a>
     <nav class="head-nav" aria-label="サイト内">
       <a href="./">トップ</a>
       <a href="./guide.html" aria-current="page">使い方</a>
@@ -90,8 +50,9 @@ kbd { display: inline-block; min-width: 1.8em; padding: 1px 6px; margin-right: 3
   </div>
 </header>
 
-<main id="main" class="wrap">
+<main id="main" class="wrap doc">
   <div class="page-title">
+    <p class="eyebrow"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1l1.6 4.4L14 7l-4.4 1.6L8 13l-1.6-4.4L2 7l4.4-1.6z"/></svg>guide</p>
     <h1>使い方</h1>
   </div>
   <nav class="toc" aria-label="目次">
@@ -182,8 +143,8 @@ kbd { display: inline-block; min-width: 1.8em; padding: 1px 6px; margin-right: 3
 
 <footer class="site-foot">
   <div class="wrap">
-    <a class="logo" href="./"><img src="icon.png" alt="" width="30" height="30">Quiet</a>
-    <nav aria-label="外部リンク">
+    <a class="logo" href="./"><img src="icon.png" alt="" width="28" height="28">Quiet</a>
+    <nav aria-label="リンク">
       <a href="https://github.com/imutaroh/pomo">GitHub</a>
       <a href="https://imutaro.com">作者 imutaro</a>
     </nav>
