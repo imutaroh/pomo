@@ -203,8 +203,11 @@
 .disp .t { font-family: var(--round); font-variant-numeric: tabular-nums; font-weight: 800; font-size: clamp(26px, 4vw, 40px); line-height: 1.05; }
 .disp.sm .t { font-size: clamp(18px, 2.6vw, 26px); }
 .disp .w { font-size: 11px; color: var(--accent); font-weight: 800; }
-.disp .ps { display: flex; gap: 4px; margin-top: 6px; }
-.disp .ps span { font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,.14); color: #fff; }
+.disp .ps { display: inline-flex; align-items: center; margin-top: 8px; border-radius: 999px; background: rgba(255,255,255,.14); }
+.disp .ps span { font-size: 9.5px; font-weight: 800; padding: 3px 10px; color: #fff; }
+.disp .ps i { width: 1px; height: 9px; background: rgba(255,255,255,.25); }
+.disp .pq { display: flex; gap: 12px; margin-top: 4px; }
+.disp .pq span { font-size: 8.5px; font-weight: 800; color: rgba(255,255,255,.55); }
 .schem-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 26px; }
 .schem-foot p { font-size: 13px; color: var(--sub); font-weight: 600; }
 
@@ -213,14 +216,20 @@
 .brk-ov.is-on { opacity: 1; }
 .brk-ov[hidden] { display: none; }
 .o-title { font-weight: 800; font-size: 20px; color: rgba(255,255,255,.7); }
-.o-time { font-family: var(--round); font-variant-numeric: tabular-nums; font-weight: 800; font-size: clamp(88px, 18vw, 168px); line-height: 1; letter-spacing: -.03em; }
-.o-worked { font-family: var(--round); font-weight: 800; color: var(--accent); font-size: 16px; margin-top: 18px; }
-.o-bar { width: min(360px, 70vw); height: 4px; border-radius: 2px; background: rgba(255,255,255,.12); overflow: hidden; margin: 18px 0 26px; }
+.o-time { font-family: var(--round); font-variant-numeric: tabular-nums; font-weight: 800; font-size: clamp(88px, 18vw, 168px); line-height: 1; letter-spacing: -.03em; margin-top: 6px; }
+.o-worked { display: inline-flex; align-items: center; gap: 7px; font-family: var(--round); font-weight: 800; color: var(--accent); font-size: 15px; margin-top: 22px; padding: 7px 14px; border-radius: 999px; background: rgba(0,150,230,.14); }
+.o-worked svg { width: 15px; height: 15px; }
+.o-bar { width: min(300px, 70vw); height: 4px; border-radius: 2px; background: rgba(255,255,255,.12); overflow: hidden; margin: 30px 0 34px; }
 .o-bar b { display: block; height: 100%; width: 0; background: var(--accent); transition: width .6s linear; }
-.o-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-.pill-btn { padding: 10px 22px; border-radius: 999px; border: 0; background: rgba(255,255,255,.14); color: #fff; font-weight: 800; font-size: 15px; cursor: pointer; }
-.pill-btn:hover { background: rgba(255,255,255,.22); }
-.pill-btn:disabled { opacity: .4; cursor: default; }
+.o-seg { display: inline-flex; align-items: center; border-radius: 999px; background: rgba(255,255,255,.12); }
+.o-seg button { border: 0; background: none; color: #fff; font-weight: 800; font-size: 16px; padding: 12px 30px; border-radius: 999px; cursor: pointer; }
+.o-seg button:hover { background: rgba(255,255,255,.08); }
+.o-seg button:disabled { opacity: .35; cursor: default; background: none; }
+.o-div { width: 1px; height: 20px; background: rgba(255,255,255,.2); }
+.o-quiet { display: flex; gap: 34px; margin-top: 22px; }
+.o-quiet button { border: 0; background: none; color: rgba(255,255,255,.6); font-weight: 800; font-size: 14px; padding: 6px 4px; cursor: pointer; }
+.o-quiet button:hover { color: #fff; }
+.o-quiet button:disabled { opacity: .4; cursor: default; color: rgba(255,255,255,.6); }
 .o-foot { position: absolute; bottom: 24px; font-size: 12px; color: rgba(255,255,255,.5); font-weight: 700; }
 
 /* nothing */
@@ -482,7 +491,7 @@
       <figure style="margin:0">
         <div class="schem">
           <div class="displays" aria-hidden="true">
-            <div class="disp"><span class="h">ひと休み</span><span class="t">09:00</span><span class="w">今回の集中 45:00</span><span class="ps"><span>−5分</span><span>+5分</span><span>小さく</span><span>スキップ</span></span></div>
+            <div class="disp"><span class="h">ひと休み</span><span class="t">09:00</span><span class="w">今回の集中 45:00</span><span class="ps"><span>−5分</span><i></i><span>+5分</span></span><span class="pq"><span>小さく</span><span>スキップ</span></span></div>
             <div class="disp sm"><span class="h">ひと休み</span><span class="t">09:00</span></div>
           </div>
           <div class="schem-foot">
@@ -494,7 +503,8 @@
       </figure>
       <ul class="facts">
         <li><span class="k">全画面</span><div class="v"><strong>全ディスプレイを覆う休憩画面</strong><span>今回の集中時間を添えて。</span></div></li>
-        <li><span class="k">調整</span><div class="v"><strong>−5分 / +5分 / 小さく / スキップ</strong><span>ボタン1つで、縮める・延ばす・小さくして続ける・飛ばす。</span></div></li>
+        <li><span class="k">調整</span><div class="v"><strong>−5分 / +5分。小さく / スキップ</strong><span>長さはボタン1つで縮める・延ばす。休憩から離れたいときは、小さくして続けるか、飛ばす。</span></div></li>
+        <li><span class="k">予告</span><div class="v"><strong>ポモドーロは、1分前に「あと5分」</strong><span>乗ってきたところなら、押して作業を5分延ばせます。急に画面が切り替わりません。</span></div></li>
         <li><span class="k">入力</span><div class="v"><strong>クリックは遮る。キーボードは奪わない</strong><span>打ちかけの文字が、よそへ飛ぶことはありません。</span></div></li>
         <li><span class="k">会議中</span><div class="v"><strong>マイクを使っている間は、全画面にしない</strong><span>通話の最中は見送ります。</span></div></li>
         <li><span class="k">合図</span><div class="v"><strong>終わったら、音と通知で知らせる</strong><span>パネルを見ていなくても、区切りがわかります。</span></div></li>
@@ -567,13 +577,14 @@
 <div class="brk-ov" id="brk" role="dialog" aria-modal="true" aria-labelledby="brk-title" hidden>
   <p class="o-title" id="brk-title">ひと休み</p>
   <p class="o-time" id="o-time">09:00</p>
-  <p class="o-worked" id="o-worked">今回の集中 45:00</p>
+  <p class="o-worked"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 110 14A7 7 0 018 1zm3.2 4.4a.7.7 0 00-1 0L7.2 8.6 5.8 7.2a.7.7 0 10-1 1l1.9 1.9a.7.7 0 001 0l3.5-3.7a.7.7 0 000-1z"/></svg><span id="o-worked">今回の集中 45:00</span></p>
   <div class="o-bar" aria-hidden="true"><b id="o-fill"></b></div>
-  <div class="o-btns">
-    <button type="button" class="pill-btn" data-o="shorten">−5分</button>
-    <button type="button" class="pill-btn" data-o="extend">+5分</button>
-    <button type="button" class="pill-btn" data-o="collapse">小さく</button>
-    <button type="button" class="pill-btn" data-o="skip">スキップ</button>
+  <div class="o-seg" role="group" aria-label="休憩の長さ">
+    <button type="button" data-o="shorten">−5分</button><span class="o-div" aria-hidden="true"></span><button type="button" data-o="extend">+5分</button>
+  </div>
+  <div class="o-quiet">
+    <button type="button" data-o="collapse">小さく</button>
+    <button type="button" data-o="skip">スキップ</button>
   </div>
   <p class="o-foot">これは見本です · Esc で閉じる</p>
 </div>
