@@ -287,7 +287,7 @@ struct TimerControlsView: View {
                     }
                     .help(large ? "" : "5分増やす")
                 } else if engine.pendingBreakDuration != nil {
-                    CircleButton(symbol: "cup.and.saucer.fill", large: large, accessibilityLabel: "貯めた休憩を開始", keys: settings.combo(for: .takeBreak).display) { engine.startBreak() }
+                    CircleButton(symbol: "cup.and.saucer.fill", large: large, accessibilityLabel: "貯めた休憩を開始", keys: settings.combo(for: .takeBreak).display, tipEdge: .leading) { engine.startBreak() }
                         .help(large ? "" : "貯めた休憩を開始（\(settings.combo(for: .takeBreak).display)）")
                 }
                 }
@@ -298,7 +298,7 @@ struct TimerControlsView: View {
                     .help(large ? "" : (engine.isPaused ? "再開" : "一時停止") + "（\(settings.combo(for: .toggle).display)）")
                 // フロー/ポモドーロだけ、作業を終えて休憩へ進める
                 if engine.activeMode == .flow || engine.activeMode == .pomodoro {
-                    CircleButton(symbol: "cup.and.saucer.fill", large: large, accessibilityLabel: "作業を終えて休憩へ", keys: settings.combo(for: .takeBreak).display) { engine.finishWork() }
+                    CircleButton(symbol: "cup.and.saucer.fill", large: large, accessibilityLabel: "作業を終えて休憩へ", keys: settings.combo(for: .takeBreak).display, tipEdge: .leading) { engine.finishWork() }
                         .help(large ? "" : "作業を終えて休憩へ（貯めた分だけ休める・\(settings.combo(for: .takeBreak).display)）")
                 }
             case .breakTime:
@@ -310,7 +310,7 @@ struct TimerControlsView: View {
                     .help(large ? "" : "休憩を5分延長")
                 CircleButton(symbol: engine.isPaused ? "play.fill" : "pause.fill", prominent: true, large: large, accessibilityLabel: engine.isPaused ? "再開" : "一時停止", keys: settings.combo(for: .toggle).display) { engine.togglePause() }
                     .help(large ? "" : engine.isPaused ? "再開" : "一時停止")
-                CircleButton(symbol: "forward.end.fill", large: large, accessibilityLabel: "休憩をスキップ") { engine.skipBreak() }       // スキップ（M4）
+                CircleButton(symbol: "forward.end.fill", large: large, accessibilityLabel: "休憩をスキップ", tipEdge: .leading) { engine.skipBreak() }       // スキップ（M4）
                     .help(large ? "" : "休憩をスキップ")
             }
         }
@@ -375,6 +375,10 @@ struct CircleButton: View {
     var accessibilityLabel: String = ""
     /// 母艦（large）で乗せたときに上へ出す吹き出しのキー。必要な人だけが気づけばよいので、常には出さない #86
     var keys: String? = nil
+    /// 吹き出しを出す側。縦の並び（リング・ピル）を隠さないよう横に出す。右端のボタンは窓からはみ出さないよう左に
+    var tipEdge: HorizontalEdge = .trailing
+    /// 確認用の描き出し（DemoRender）で吹き出しを出したままにする
+    var previewTip = false
     let action: () -> Void
     @State private var hovered = false
     @State private var showTip = false
@@ -414,17 +418,24 @@ struct CircleButton: View {
                     showTip = false
                 }
             }
-            .overlay(alignment: .top) {
-                if showTip, !accessibilityLabel.isEmpty {
-                    HoverTip(label: accessibilityLabel, keys: keys)
-                        .fixedSize()
-                        .alignmentGuide(.top) { d in d[.bottom] + 10 }
-                        .transition(.opacity.combined(with: .offset(y: 4)))
-                        .allowsHitTesting(false)
+            // 横に出しつつ、少し上へ持ち上げて隣のボタンに被せない。
+            // 吹き出しの幅は分からないので、ボタンの幅ぶんの空きと並べて押し出す
+            .overlay(alignment: tipEdge == .trailing ? .topLeading : .topTrailing) {
+                if showTip || previewTip, !accessibilityLabel.isEmpty {
+                    HStack(spacing: 0) {
+                        if tipEdge == .trailing { Color.clear.frame(width: diameter + 4) }
+                        HoverTip(label: accessibilityLabel, keys: keys)
+                        if tipEdge == .leading { Color.clear.frame(width: diameter + 4) }
+                    }
+                    .fixedSize()
+                    // 吹き出しの下端が隣の（大きい）主ボタンの上端より上に来る高さ
+                    .offset(y: prominent ? -30 : -42)
+                    .transition(.opacity)
+                    .allowsHitTesting(false)
                 }
             }
             .animation(.easeOut(duration: 0.15), value: showTip)
-            .zIndex(showTip ? 1 : 0)
+            .zIndex(showTip || previewTip ? 1 : 0)
             .accessibilityLabel(accessibilityLabel)
         } else {
             Button(action: action) {
