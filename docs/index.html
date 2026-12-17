@@ -137,7 +137,21 @@
 .faq .a { padding: 0 22px 20px; color: var(--sub); font-size: 15px; }
 
 /* closing */
-.closing { text-align: center; padding-top: 140px; padding-bottom: 100px; }
+.closing { text-align: center; padding-top: 140px; padding-bottom: 56px; }
+/* install */
+.install { text-align: center; padding-bottom: 100px; }
+.install h2 { font-size: 15px; font-weight: 800; color: var(--accent-ink); margin-bottom: 16px; }
+.ways { list-style: none; margin: 0 auto; padding: 0; max-width: 860px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; text-align: left; }
+.ways li { background: var(--gray); border-radius: var(--r-card); padding: 22px; min-width: 0; }
+.ways h3 { font-size: 17px; margin-bottom: 4px; }
+.ways p { color: var(--sub); font-size: 14px; line-height: 1.7; margin-bottom: 14px; }
+.copybox { display: flex; align-items: center; gap: 10px; background: var(--surface); border-radius: 14px; padding: 10px 10px 10px 14px; box-shadow: 0 0 0 1px var(--line); }
+.copybox code { flex: 1; min-width: 0; font-family: var(--sans); font-size: 13.5px; font-weight: 700; line-height: 1.6; overflow-wrap: anywhere; }
+.copybox .btn { flex: none; padding: 8px 16px; font-size: 13px; }
+.cmd { margin: 0; background: var(--ink); color: #e8eef2; border-radius: 14px; padding: 14px 16px; font-size: 12px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cmd code { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+.install .req { margin-top: 20px; color: var(--mute); font-size: 13px; font-weight: 600; }
+@media (max-width: 760px) { .ways { grid-template-columns: 1fr; } }
 .closing .big { font-size: clamp(1.8rem, 5vw, 3.2rem); font-weight: 800; line-height: 1.3; margin-bottom: 28px; }
 .closing .big span { color: var(--mute); }
 .closing .req { margin-top: 12px; color: var(--mute); font-size: 13px; font-weight: 600; }
@@ -163,8 +177,8 @@
     <img class="hero-icon" src="icon.png" alt="" width="84" height="84">
     <p class="tag">Mac の画面の端に浮かぶ、小さなタイマー</p>
     <h1 id="hero-title">集中のノイズを、<br>消した。</h1>
-    <p class="soon"><span class="dot" aria-hidden="true"></span>近日公開 · 無料</p>
-    <p class="req">macOS 14+ · Apple Silicon · オープンソース</p>
+    <p><a class="btn btn-ink" href="#install">入れ方を見る <span aria-hidden="true">↓</span></a></p>
+    <p class="req">無料 · macOS 14+ · Apple Silicon · オープンソース</p>
 
     <figure class="film">
       <div class="film-frame">
@@ -270,7 +284,7 @@
     </div>
     <ul class="promises">
       <li><h3>今回の時間だけ</h3><p>履歴も集計も持ちません。保存するのは設定だけ。昨日の自分と比べられることはありません。</p></li>
-      <li><h3>この Mac の中だけ</h3><p>アカウントはありません。通信は、新しい版の確認とダウンロードだけ。入れるかどうかは、あなたが決めます。</p></li>
+      <li><h3>この Mac の中だけ</h3><p>アカウントはありません。通信は、新しい版があるかの確認だけ。作業時間はどこにも送りません。</p></li>
       <li><h3>無料で、オープンソース</h3><p>ソースはすべて <a href="https://github.com/imutaroh/pomo">GitHub</a> で公開しています（MIT ライセンス）。</p></li>
     </ul>
   </section>
@@ -282,19 +296,37 @@
       <h2 id="faq-title">よくある質問</h2>
     </div>
     <div class="faq">
-      <details><summary>いつ使えるようになりますか？</summary><div class="a"><p>いま、公開に向けて準備しています。使えるようになったら、このページでお知らせします。無料で配る予定です。</p></div></details>
+      <details><summary>ダウンロードして開くだけでは、入りませんか？</summary><div class="a"><p>いまは、ソースからビルドして入れる形だけです（<a href="#install">入れ方</a>）。手元でビルドするので、macOS の警告は出ません。ダウンロードして開くだけの配り方は、使う人が増えてきたら用意します。</p></div></details>
       <details><summary>最初に設定は必要ですか？</summary><div class="a"><p>いりません。開いたらすぐ使えます。ログイン時の起動は最初から有効で、通知の許可は最初の作業が終わる直前に一度だけ聞きます。ショートカットにも、アクセシビリティの許可はいりません。</p></div></details>
       <details><summary>記録が残らないのは、不便ではありませんか？</summary><div class="a"><p>記録やグラフを見ること自体が、集中の妨げになることがあります。Quiet が見せるのは「今回どれだけやったか」だけです。保存するのは設定だけで、アプリを閉じれば今回の時間も消えます。</p></div></details>
       <details><summary>ショートカットは変えられますか？</summary><div class="a"><p>変えられます。設定で組み合わせを押し直すだけです。ほかのアプリと重なって効いていないときは、その場で知らせます。</p></div></details>
       <details><summary>どんな通信をしますか？</summary><div class="a"><p>アップデートの確認とダウンロードだけです。作業時間や利用データはどこにも送りません。アカウントもテレメトリもありません。</p></div></details>
-      <details><summary>アップデートは勝手に入りますか？</summary><div class="a"><p>いいえ。アプリが新しい版をお知らせし、あなたが承認するとインストールされます。</p></div></details>
+      <details><summary>アップデートは勝手に入りますか？</summary><div class="a"><p>いいえ。新しい版にするときは、入れたときと同じ手順をもう一度行います。</p></div></details>
       <details><summary>Intel の Mac で使えますか？</summary><div class="a"><p>使えません。Apple Silicon（M1 以降）、macOS 14 以降の専用です。</p></div></details>
     </div>
   </section>
 
   <section class="closing wrap" aria-label="結び">
     <p class="big"><span>ノイズを消した。</span><br>残ったのは、<br class="br-sp">いまの時間だけ。</p>
-    <p class="soon"><span class="dot" aria-hidden="true"></span>近日公開</p>
+  </section>
+
+  <!-- ========== install（いまはソースから入れる形だけ） ========== -->
+  <section class="wrap install" id="install" aria-labelledby="install-title">
+    <h2 id="install-title">入れ方</h2>
+    <ul class="ways">
+      <li>
+        <h3>AI に頼む</h3>
+        <p>Claude Code などのコーディング AI に、こう伝えます。</p>
+        <div class="copybox"><code id="ask-text">https://github.com/imutaroh/pomo の Quiet を、この Mac に入れて起動して</code><button type="button" class="btn btn-ink" id="ask-copy">コピー</button></div>
+      </li>
+      <li>
+        <h3>自分で入れる</h3>
+        <p>ターミナルで、上から順に。Xcode Command Line Tools（無料）が必要です。</p>
+        <pre class="cmd"><code>git clone https://github.com/imutaroh/pomo.git
+cd pomo
+./scripts/install.sh</code></pre>
+      </li>
+    </ul>
     <p class="req">無料 · MIT · macOS 14+ · Apple Silicon</p>
   </section>
 </main>
@@ -338,6 +370,16 @@
       c.addEventListener("click", function () { v.currentTime = times[i] + 0.05; v.play(); mark(i); });
     });
     syncBtn();
+  })();
+
+  /* ================= install: 頼む文をコピーする ================= */
+  (function () {
+    var b = $("ask-copy"), t = $("ask-text");
+    b.addEventListener("click", function () {
+      var done = function () { b.textContent = "コピーしました"; setTimeout(function () { b.textContent = "コピー"; }, 1800); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.textContent).then(done, function () {});
+      else { var r = document.createRange(); r.selectNodeContents(t); var s = getSelection(); s.removeAllRanges(); s.addRange(r); try { document.execCommand("copy"); done(); } catch (e) {} }
+    });
   })();
 
   /* ================= scenes: 見えている間だけ再生する ================= */
