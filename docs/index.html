@@ -57,9 +57,9 @@
 @media (max-width: 640px) { .film-frame { border-radius: 14px; aspect-ratio: 4 / 3; } .film video { object-position: 100% 50%; } .chap { font-size: 13px; padding: 6px 12px; } }
 
 /* the panel (shared look: hero, stage, model) */
-.panel { position: relative; width: 200px; padding: 14px 14px 16px; border-radius: 24px; background: rgba(255,255,255,.72); backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6); box-shadow: var(--shadow-panel), 0 0 0 1px rgba(40,44,60,.22), inset 0 0 0 1px rgba(255,255,255,.7); text-align: left; transition: opacity .35s ease, transform .35s ease; }
-.p-bar { height: 4px; margin: 0 14px; border-radius: 2px; background: var(--sky); overflow: hidden; }
-.p-bar b { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 2px; transition: width .6s linear; }
+.panel { position: relative; width: 200px; padding: 14px 14px 16px; border-radius: 24px; background: rgba(255,255,255,.84); backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6); box-shadow: var(--shadow-panel), 0 0 0 1px rgba(40,44,60,.22), inset 0 0 0 1px rgba(255,255,255,.7); text-align: left; transition: opacity .35s ease, transform .35s ease; }
+.p-bar { height: 4px; margin: 0 14px; border-radius: 2px; background: rgba(8,13,18,.07); overflow: hidden; }
+.p-bar b { display: block; height: 100%; width: 0; background: rgba(0,162,255,.55); border-radius: 2px; transition: width .6s linear; }
 .p-bar.is-idle b { width: 0 !important; }
 .p-mid { display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: 10px; text-align: center; }
 .p-label { font-size: 11px; font-weight: 800; color: var(--sub); letter-spacing: .04em; transition: opacity .25s; }
@@ -71,10 +71,15 @@
 .p-pill[hidden] { display: none; }
 .p-controls { display: flex; gap: 8px; justify-content: center; margin-top: 12px; transition: opacity .25s, max-height .3s; max-height: 60px; }
 .panel.hide-label .p-label { opacity: 0; }
+/* 乗せたときだけ出る、ウィンドウを開くボタン（アプリでは右上の小さな丸） */
+.p-expand { position: absolute; right: 9px; top: 7px; width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.85); box-shadow: inset 0 0 0 1px rgba(8,13,18,.06); color: var(--sub); display: grid; place-items: center; transition: opacity .25s; }
+.p-expand svg { width: 12px; height: 12px; }
+.panel.hide-controls .p-expand { opacity: 0; }
+.panel:not(:has(.p-controls)) .p-expand { display: none; }
 .panel.hide-controls .p-controls { opacity: 0; max-height: 0; margin-top: 0; overflow: hidden; pointer-events: none; }
-.cbtn { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--gray); color: var(--btn); display: inline-grid; place-items: center; cursor: pointer; transition: transform .15s, opacity .2s; }
+.cbtn { width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(255,255,255,.72); box-shadow: inset 0 0 0 1px rgba(255,255,255,.6); color: var(--btn); display: inline-grid; place-items: center; cursor: pointer; transition: transform .15s, opacity .2s; }
 .cbtn svg { width: 15px; height: 15px; }
-.cbtn.pro { background: var(--ink); color: #fff; width: 44px; height: 44px; }
+.cbtn.pro { background: var(--ink); color: #fff; width: 44px; height: 44px; box-shadow: none; }
 .panel:not(.is-armed) .cbtn, .panel:not(.is-armed) button.p-pill { opacity: .45; pointer-events: none; }
 .panel.is-focus { opacity: .38; }
 .panel.is-focus:hover { opacity: 1; }
@@ -412,6 +417,7 @@
             </ol>
             <p class="callout" id="callout" aria-hidden="true"><span><b>集中</b> · 透けて背景に馴染む</span></p>
             <div class="panel is-focus hide-label hide-controls" id="m-panel" role="group" aria-label="Quiet のパネル（触れる模型）">
+              <span class="p-expand" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M2 6h12"/></svg></span>
               <div class="p-bar" id="m-bar"><b id="m-fill"></b></div>
               <div class="p-mid">
                 <div class="p-label" id="m-label">集中</div>
