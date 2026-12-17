@@ -48,6 +48,15 @@
 .film-frame:hover .film-toggle, .film-toggle:focus-visible { opacity: 1; }
 .film-toggle svg { width: 14px; height: 14px; }
 @media (hover: none) { .film-toggle { opacity: 1; } }
+/* 動画の中の押せる場所。映像は収録した本物で、押すとその操作の場面へ進む */
+.hot { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 14px; }
+.hot::after { content: ""; position: absolute; inset: -5px; border-radius: inherit; box-shadow: 0 0 0 2px rgba(255,255,255,.95), 0 0 0 4px rgba(56,170,235,.75); opacity: 0; transition: opacity .2s; }
+.hot.round, .hot.round::after { border-radius: 999px; }
+.film-frame:hover .hot::after, .film-frame.step .hot::after, .hot:focus-visible::after { opacity: 1; animation: hot 1.6s ease-in-out infinite; }
+@media (hover: none) { .hot::after { opacity: 1; animation: hot 1.6s ease-in-out infinite; } }
+@keyframes hot { 50% { transform: scale(1.06); opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .hot::after { animation: none !important; } }
+.film-hint { margin: 14px 0 0; text-align: center; color: var(--mute); font-size: 13px; font-weight: 600; }
 /* 動画でいま何をしているかを、下のチップで示す（押すとその場面へ移る） */
 .chaps { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 20px auto 0; max-width: 1040px; }
 .chap { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border: 0; border-radius: 999px; background: var(--gray); color: var(--btn); font-weight: 800; font-size: 14px; cursor: pointer; transition: background .2s, color .2s; }
@@ -183,6 +192,7 @@
     <figure class="film">
       <div class="film-frame">
         <video id="film" src="media/demo.mp4" poster="media/demo-poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="Mac の上で動く Quiet の画面。計測中のパネルは透けていて、カーソルを乗せると操作が現れる。ウィンドウに大きくなり、作業を終えると全画面の休憩画面に変わる"></video>
+        <div id="hots"></div>
         <button type="button" class="film-toggle" id="film-toggle" aria-label="一時停止"></button>
       </div>
       <figcaption class="sr-only">Quiet の画面を収めた動画（音声なし）</figcaption>
@@ -195,6 +205,7 @@
       <button type="button" class="chap" data-t="13.8">休憩を5分縮める</button>
       <button type="button" class="chap" data-t="15.8">小さくして続ける</button>
     </div>
+    <p class="film-hint">動画の中のパネルやボタンは、そのまま押せます。</p>
   </section>
 
   <!-- ========== 2. erase the noise ========== -->
@@ -356,7 +367,7 @@ cd pomo
     var PAUSE = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></svg>';
     if (reduce) { v.removeAttribute("autoplay"); v.pause(); }
     function syncBtn() { tg.innerHTML = v.paused ? PLAY : PAUSE; tg.setAttribute("aria-label", v.paused ? "再生" : "一時停止"); }
-    tg.addEventListener("click", function () { if (v.paused) v.play(); else v.pause(); });
+    tg.addEventListener("click", function () { setStep(false); if (v.paused) v.play(); else v.pause(); });
     v.addEventListener("play", syncBtn); v.addEventListener("pause", syncBtn);
     var chaps = Array.prototype.slice.call(document.querySelectorAll(".chap"));
     var times = chaps.map(function (c) { return +c.getAttribute("data-t"); });
@@ -367,8 +378,47 @@ cd pomo
       mark(i);
     });
     chaps.forEach(function (c, i) {
-      c.addEventListener("click", function () { v.currentTime = times[i] + 0.05; v.play(); mark(i); });
+      c.addEventListener("click", function () { setStep(false); v.currentTime = times[i] + 0.05; v.play(); mark(i); });
     });
+
+    /* 押せる場所。座標は動画（1040×586）の中の位置。from〜to 秒の間だけ出し、押すと go 秒へ進む。
+       一度押したら、次の押せる場所の手前（stop 秒）で止まって待つ */
+    var VW = 1040, VH = 586, frame = v.parentNode, box = $("hots"), step = false;
+    var PANEL = [784, 60, 196, 197];
+    var HOTS = [
+      { from: 0,     to: 2.8,  stop: 2.7,   go: 2.8,  r: PANEL, hover: true, label: "パネルにカーソルを乗せる" },
+      { from: 2.8,   to: 4.8,  stop: 4.6,   go: 4.8,  r: [941, 68, 32, 32], round: true, label: "ウィンドウに大きくする" },
+      { from: 4.8,   to: 9.05, stop: 8.7,   go: 8.85, r: [873, 120, 90, 30], label: "パネルへ戻る" },
+      { from: 4.8,   to: 9.05, stop: 8.7,   go: 10.9, r: [828, 442, 44, 44], round: true, label: "作業を終えて休む" },
+      { from: 9.05,  to: 10.9, stop: 10.75, go: 10.9, r: [916, 207, 32, 32], round: true, label: "作業を終えて休む" },
+      { from: 10.9,  to: 13.8, stop: 13.6,  go: 13.8, r: [437, 402, 82, 36], label: "休憩を5分縮める" },
+      { from: 13.8,  to: 15.8, stop: 15.6,  go: 15.8, r: [448, 461, 52, 28], label: "小さくして続ける" },
+      { from: 15.8,  to: 18.1, stop: 17.8,  go: 0.05, r: PANEL, label: "はじめから見る" }
+    ];
+    function setStep(on) { step = on; frame.classList.toggle("step", on); }
+    HOTS.forEach(function (h) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "hot" + (h.round ? " round" : ""); b.setAttribute("aria-label", h.label); b.hidden = true;
+      var fire = function () { setStep(true); v.currentTime = h.go; v.play(); };
+      b.addEventListener("click", fire);
+      if (h.hover) b.addEventListener("mouseenter", fire);
+      box.appendChild(b); h.el = b;
+    });
+    function place() {
+      var W = frame.clientWidth, H = frame.clientHeight, s = Math.max(W / VW, H / VH);
+      var ox = (W - VW * s) * (matchMedia("(max-width: 640px)").matches ? 1 : 0.5), oy = (H - VH * s) * 0.5;   /* 狭い画面は右寄せで切り抜いている */
+      HOTS.forEach(function (h) {
+        h.el.style.left = (ox + h.r[0] * s) + "px"; h.el.style.top = (oy + h.r[1] * s) + "px";
+        h.el.style.width = (h.r[2] * s) + "px"; h.el.style.height = (h.r[3] * s) + "px";
+      });
+    }
+    function tick() {
+      var t = v.currentTime, stop = null;
+      HOTS.forEach(function (h) { var on = t >= h.from && t < h.to; h.el.hidden = !on; if (on) stop = h.stop; });
+      if (step && !v.paused && stop !== null && t >= stop) v.pause();
+      requestAnimationFrame(tick);
+    }
+    addEventListener("resize", place); place(); tick();
     syncBtn();
   })();
 
