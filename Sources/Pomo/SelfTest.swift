@@ -100,6 +100,23 @@ enum SelfTest {
         check(!engine.canShortenBreak, "残り1分では縮められない")
         engine.reset()
 
+        // ポモドーロの「あと5分」（#86）
+        let savedWork = settings.pomodoroWorkMinutes
+        settings.mode = .pomodoro
+        settings.pomodoroWorkMinutes = 25
+        engine.settingsChanged()
+        engine.startWork()
+        engine.postponeFiveMinutes()
+        check(engine.timeString == "30:00", "ポモドーロの作業を5分延ばせる")
+        engine.reset()
+        settings.pomodoroWorkMinutes = savedWork
+        settings.mode = .flow
+        engine.settingsChanged()
+        engine.startWork()
+        engine.postponeFiveMinutes()
+        check(engine.phase == .work && engine.activeMode == .flow, "フローでは「あと5分」は何もしない")
+        engine.reset()
+
         // ショートカット（#86）: 既定の表示、変更の保存、既定へ戻すと保存から消えること
         let savedBreakCombo = settings.combo(for: .takeBreak)
         check(ShortcutAction.toggle.defaultCombo.display == "⌃⌥P", "既定の開始ショートカットは ⌃⌥P と表示する")

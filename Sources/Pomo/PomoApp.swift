@@ -25,6 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.mainMenu = AppMenu.build(actions: menuActions)
         breakOverlay = BreakOverlayController(engine: engine)
         #if DEBUG
+        DemoRender.runIfRequested()
         // ホームページ用の収録。メニューバー・ホットキー・アップデート確認・初回処理はすべて飛ばす
         if DemoMode.isOn {
             DemoMode.run(engine: engine, panel: panelController, main: mainWindow, overlay: breakOverlay)

@@ -223,6 +223,23 @@ final class TimerEngine: ObservableObject {
         refresh()
     }
 
+    /// ポモドーロの作業を5分延ばす（#86）。終わる1分前の予告で「あと5分」を押したとき。
+    /// 不意に休憩へ切り替わる前に、区切りのいいところまで続けられるようにする
+    func postponeFiveMinutes() {
+        guard phase == .work, activeMode == .pomodoro else { return }
+        if let endDate {
+            self.endDate = endDate.addingTimeInterval(300)
+        } else if let pausedRemaining {
+            self.pausedRemaining = pausedRemaining + 300
+        } else {
+            return
+        }
+        Self.log.info("postponeFiveMinutes")
+        countdownTotal += 300
+        workCountdownTotal += 300
+        refresh()
+    }
+
     /// 休憩を5分縮める（#86。Nani の「結果のあとにボタン1つで調整」に倣い、+5分と対にする）。
     /// 残りは最低1分残す（0にすると縮めた瞬間に休憩が終わり、押した結果が見えないため）。残り1分以下なら何もしない
     func shortenFiveMinutes() {

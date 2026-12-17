@@ -12,6 +12,38 @@ final class DemoState: ObservableObject {
 }
 
 @MainActor
+enum DemoRender {
+    /// 画面を使わずに、休憩画面などを PNG に描き出す（`POMO_RENDER=<dir>`）。見た目の確認用
+    static func runIfRequested() {
+        guard let dir = ProcessInfo.processInfo.environment["POMO_RENDER"] else { return }
+        let engine = TimerEngine()
+        Settings.shared.mode = .flow
+        engine.startWork()
+        engine.demoBackdate(38 * 60 + 23)
+        engine.finishWork()
+        if engine.phase != .breakTime { engine.startBreak(duration: 460) }
+        save(BreakOverlayView(engine: engine, onCollapse: {}).frame(width: 1040, height: 585), to: dir + "/break.png")
+        engine.reset()
+        Settings.shared.mode = .pomodoro
+        engine.settingsChanged()
+        engine.startWork()
+        save(PostponePill(engine: engine).padding(20).background(Color.white), to: dir + "/postpone.png")
+        engine.reset()
+        Settings.shared.mode = .flow
+        exit(0)
+    }
+
+    private static func save<V: View>(_ view: V, to path: String) {
+        let r = ImageRenderer(content: view)
+        r.scale = 2
+        if let img = r.nsImage, let tiff = img.tiffRepresentation,
+           let rep = NSBitmapImageRep(data: tiff), let png = rep.representation(using: .png, properties: [:]) {
+            try? png.write(to: URL(fileURLWithPath: path))
+        }
+    }
+}
+
+@MainActor
 enum DemoMode {
     static var isOn: Bool { ProcessInfo.processInfo.environment["POMO_DEMO"] == "1" }
 

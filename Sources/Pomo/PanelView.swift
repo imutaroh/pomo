@@ -227,6 +227,10 @@ struct PanelView: View {
                     .onHover { pillHovered = $0 }
                     .help("作業を終えて、この長さの休憩を始める（\(settings.combo(for: .takeBreak).display)）")
                     .allowsHitTesting(armed)
+                } else if engine.phase == .work && engine.activeMode == .pomodoro && engine.isApproachingEnd {
+                    // 終わる1分前の予告。パネルに乗せなくても見え、乗せれば押せる
+                    PostponePill(engine: engine, compact: true)
+                        .allowsHitTesting(armed)
                 } else {
                     Color.clear.frame(height: 23)
                 }
@@ -397,5 +401,31 @@ struct PressableButtonStyle: ButtonStyle {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+    }
+}
+
+/// ポモドーロの終わる1分前に出る「あと5分」（#86）。押すと作業が5分延びる
+struct PostponePill: View {
+    @ObservedObject var engine: TimerEngine
+    var compact = false
+    @State private var hovered = false
+
+    var body: some View {
+        Button { engine.postponeFiveMinutes() } label: {
+            HStack(spacing: 5) {
+                Text("まもなく休憩")
+                    .foregroundStyle(Tokens.sumiSecondary)
+                Text("あと5分")
+                    .foregroundStyle(Tokens.kohakuDeep)
+            }
+            .pomoFont(compact ? 11.5 : 12, weight: .bold)
+            .padding(.horizontal, compact ? 10 : 12)
+            .padding(.vertical, compact ? 4 : 6)
+            .background(Capsule().fill(Tokens.kohaku.opacity(hovered ? 0.3 : 0.16)))
+        }
+        .buttonStyle(.plain)
+        .onHover { hovered = $0 }
+        .help("作業を5分延ばす")
+        .transition(.opacity)
     }
 }

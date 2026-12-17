@@ -10,6 +10,8 @@ struct DashboardPage: View {
     /// 計測には触らず、母艦を閉じてパネルへ戻る
     var shrinkToPanel: () -> Void
 
+    @State private var controlsHovered = false
+
     /// 待機中はモード選択と時間設定が挟まるぶん、行間を詰める
     private var stackSpacing: CGFloat { engine.phase == .idle ? 18 : 22 }
 
@@ -123,11 +125,20 @@ struct DashboardPage: View {
             if engine.phase == .work, engine.activeMode == .flow {
                 BankedBreakPill(engine: engine).transition(.opacity)
             }
+            if engine.phase == .work, engine.activeMode == .pomodoro, engine.isApproachingEnd {
+                PostponePill(engine: engine)
+            }
 
-            TimerControlsView(engine: engine, settings: settings, large: true, hideTimerAdjust: true)
-                .padding(.top, engine.phase == .idle ? 0 : 6)
-
-            shortcutHints
+            // キーは必要な人向けなので、操作に手を伸ばしたとき（ボタン列に乗せたとき）だけ薄く見せる #86
+            VStack(spacing: 12) {
+                TimerControlsView(engine: engine, settings: settings, large: true, hideTimerAdjust: true)
+                shortcutHints
+                    .opacity(controlsHovered ? 1 : 0)
+                    .animation(.easeOut(duration: 0.2), value: controlsHovered)
+            }
+            .padding(.top, engine.phase == .idle ? 0 : 6)
+            .contentShape(Rectangle())
+            .onHover { controlsHovered = $0 }
         }
     }
 
@@ -162,7 +173,7 @@ struct DashboardPage: View {
     }
 
     /// 押す場所のすぐ下に、同じことができるキーを見せる（Paco の「編集 ⌘ E」の作法 #86）。
-    /// ボタンの help だけではキーの存在に気づけないので、いま効くキーだけを状態ごとに出す
+    /// ただしショートカットは必要な人向けなので常には出さず、ボタン列に乗せたときだけ現れる。いま効くキーだけを状態ごとに出す
     /// キーは設定で変えられるので、表示も設定から引く。Space（パネルへ戻る）は空きがあるときだけ最後に置く。
     /// 多くても2つ（420 幅に3つは収まらない）。待機中のポモドーロ/タイマーは時間設定の行が増えて
     /// 540 の高さに収まらなくなるので出さない

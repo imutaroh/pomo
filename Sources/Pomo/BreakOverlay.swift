@@ -166,7 +166,7 @@ struct BreakOverlayView: View {
                 Circle()
                     .fill(RadialGradient(
                         colors: [Tokens.kohaku.opacity(0.18), .clear],
-                        center: .center, startRadius: 60, endRadius: 380
+                        center: .center, startRadius: 60, endRadius: dim * 0.35
                     ))
                     .frame(width: dim * 0.7, height: dim * 0.7)
                     .scaleEffect(reduceMotion ? 1.0 : (breathe ? 1.1 : 0.9))
@@ -175,38 +175,57 @@ struct BreakOverlayView: View {
                         value: breathe
                     )
 
-                VStack(spacing: 26) {
+                // 数字を主役に、今回の集中を添え、調整は1つの塊に、離れる操作（小さく・スキップ）は控えめに #86
+                VStack(spacing: 0) {
                     Text("ひと休み")
-                        .pomoFont(22, weight: .bold)
-                        .foregroundStyle(Tokens.washi.opacity(0.6))
+                        .pomoFont(20, weight: .bold)
+                        .foregroundStyle(Tokens.washi.opacity(0.55))
 
                     Text(engine.timeString)
-                        .font(.pomoDigits(110, weight: .bold))
+                        .font(.pomoDigits(128, weight: .bold))
+                        .tracking(-2)
                         .foregroundStyle(Tokens.washi)
                         .contentTransition(.numericText())
+                        .padding(.top, 6)
 
                     if let worked = engine.lastWorkString {
-                        Text("今回の集中 \(worked)")
-                            .font(.pomoDigits(15, weight: .bold))
-                            .foregroundStyle(Tokens.kohaku)
-                            .contentTransition(.numericText())
+                        HStack(spacing: 6) {
+                            Image(systemName: "checkmark.circle.fill")
+                                .font(.system(size: 13, weight: .bold))
+                            Text("今回の集中 \(worked)")
+                                .font(.pomoDigits(15, weight: .bold))
+                                .contentTransition(.numericText())
+                        }
+                        .foregroundStyle(Tokens.kohaku)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 7)
+                        .background(Capsule().fill(Tokens.kohaku.opacity(0.14)))
+                        .padding(.top, 14)
                     }
 
                     ProgressBar(progress: engine.progress, active: true)
-                        .frame(width: min(360, geo.size.width * 0.25), height: 4)
+                        .frame(width: min(300, geo.size.width * 0.22), height: 4)
+                        .padding(.top, 34)
 
-
-                    HStack(spacing: 14) {
-                        PillButton(label: "−5分") { engine.shortenFiveMinutes() }
+                    // 長さの調整（−5分 | +5分）はひとつのカプセルにまとめる
+                    HStack(spacing: 0) {
+                        SegmentButton(label: "−5分") { engine.shortenFiveMinutes() }
                             .disabled(!engine.canShortenBreak)
                             .opacity(engine.canShortenBreak ? 1 : 0.35)
-                        PillButton(label: "+5分") { engine.extendFiveMinutes() }
-                        PillButton(label: "小さく", action: onCollapse)
-                        PillButton(label: "スキップ") { engine.skipBreak() }
+                        Rectangle().fill(Tokens.washi.opacity(0.18)).frame(width: 1, height: 18)
+                        SegmentButton(label: "+5分") { engine.extendFiveMinutes() }
+                    }
+                    .background(Capsule().fill(Tokens.washi.opacity(0.1)))
+                    .padding(.top, 36)
+
+                    HStack(spacing: 26) {
+                        QuietTextButton(label: "小さく", action: onCollapse)
+                        QuietTextButton(label: "スキップ") { engine.skipBreak() }
                             .disabled(!skipEnabled)
                             .opacity(skipEnabled ? 1 : 0.35)
                             .animation(.easeOut(duration: 0.4), value: skipEnabled)
                     }
+                    .padding(.top, 20)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
@@ -222,6 +241,47 @@ struct BreakOverlayView: View {
         }
     }
 
+}
+
+/// 休憩画面の −5分 / +5分。カプセルの中の片側
+struct SegmentButton: View {
+    let label: String
+    let action: () -> Void
+    @State private var hovered = false
+
+    var body: some View {
+        Button(action: action) {
+            Text(label)
+                .font(.pomoDigits(15, weight: .bold))
+                .foregroundStyle(Tokens.washi.opacity(0.92))
+                .padding(.horizontal, 24)
+                .padding(.vertical, 11)
+                .background(Capsule().fill(Tokens.washi.opacity(hovered ? 0.14 : 0)))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovered = $0 }
+    }
+}
+
+/// 休憩画面の「小さく」「スキップ」。休憩から離れる操作なので、文字だけで控えめに
+struct QuietTextButton: View {
+    let label: String
+    let action: () -> Void
+    @State private var hovered = false
+
+    var body: some View {
+        Button(action: action) {
+            Text(label)
+                .pomoFont(13, weight: .bold)
+                .foregroundStyle(Tokens.washi.opacity(hovered ? 0.9 : 0.5))
+                .padding(.horizontal, 8)
+                .padding(.vertical, 6)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovered = $0 }
+    }
 }
 
 struct PillButton: View {
