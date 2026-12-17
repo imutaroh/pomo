@@ -261,6 +261,7 @@ struct TimerControlsView: View {
     /// 母艦のタイマーカードは独自の「モード＋時間」設定UIを持つので、タイマーの ±5分を重複表示しない
     var hideTimerAdjust = false
 
+    // 母艦（large）は HoverTip の吹き出しを出すので、システムのツールチップ（help）とは二重にしない
     var body: some View {
         // 休憩中だけ4つ並ぶので、パネル（幅196）では間を詰める
         HStack(spacing: large ? 18 : (engine.phase == .breakTime ? 8 : 14)) {
@@ -275,44 +276,72 @@ struct TimerControlsView: View {
                         settings.timerMinutes = max(5, settings.timerMinutes - 5)
                         engine.settingsChanged()
                     }
-                    .help("5分減らす")
+                    .help(large ? "" : "5分減らす")
                 }
-                CircleButton(symbol: "play.fill", prominent: true, large: large, accessibilityLabel: settings.mode == .timer ? "タイマーを開始" : "作業を開始") { engine.startWork() }
-                    .help((settings.mode == .timer ? "タイマーを開始" : "作業を開始") + "（\(settings.combo(for: .toggle).display)）")
+                CircleButton(symbol: "play.fill", prominent: true, large: large, accessibilityLabel: settings.mode == .timer ? "タイマーを開始" : "作業を開始", keys: settings.combo(for: .toggle).display) { engine.startWork() }
+                    .help(large ? "" : (settings.mode == .timer ? "タイマーを開始" : "作業を開始") + "（\(settings.combo(for: .toggle).display)）")
                 if settings.mode == .timer && !hideTimerAdjust {
                     CircleButton(symbol: "plus", large: large, accessibilityLabel: "5分増やす") {
                         settings.timerMinutes = min(120, settings.timerMinutes + 5)
                         engine.settingsChanged()
                     }
-                    .help("5分増やす")
+                    .help(large ? "" : "5分増やす")
                 } else if engine.pendingBreakDuration != nil {
-                    CircleButton(symbol: "cup.and.saucer.fill", large: large, accessibilityLabel: "貯めた休憩を開始") { engine.startBreak() }
-                        .help("貯めた休憩を開始（\(settings.combo(for: .takeBreak).display)）")
+                    CircleButton(symbol: "cup.and.saucer.fill", large: large, accessibilityLabel: "貯めた休憩を開始", keys: settings.combo(for: .takeBreak).display) { engine.startBreak() }
+                        .help(large ? "" : "貯めた休憩を開始（\(settings.combo(for: .takeBreak).display)）")
                 }
                 }
             case .work:
                 CircleButton(symbol: "arrow.counterclockwise", large: large, accessibilityLabel: engine.activeMode == .timer ? "タイマーを止める" : "リセット") { engine.reset() }
-                    .help(engine.activeMode == .timer ? "タイマーを止める" : "リセット")
-                CircleButton(symbol: engine.isPaused ? "play.fill" : "pause.fill", prominent: true, large: large, accessibilityLabel: engine.isPaused ? "再開" : "一時停止") { engine.togglePause() }
-                    .help((engine.isPaused ? "再開" : "一時停止") + "（\(settings.combo(for: .toggle).display)）")
+                    .help(large ? "" : engine.activeMode == .timer ? "タイマーを止める" : "リセット")
+                CircleButton(symbol: engine.isPaused ? "play.fill" : "pause.fill", prominent: true, large: large, accessibilityLabel: engine.isPaused ? "再開" : "一時停止", keys: settings.combo(for: .toggle).display) { engine.togglePause() }
+                    .help(large ? "" : (engine.isPaused ? "再開" : "一時停止") + "（\(settings.combo(for: .toggle).display)）")
                 // フロー/ポモドーロだけ、作業を終えて休憩へ進める
                 if engine.activeMode == .flow || engine.activeMode == .pomodoro {
-                    CircleButton(symbol: "cup.and.saucer.fill", large: large, accessibilityLabel: "作業を終えて休憩へ") { engine.finishWork() }
-                        .help("作業を終えて休憩へ（貯めた分だけ休める・\(settings.combo(for: .takeBreak).display)）")
+                    CircleButton(symbol: "cup.and.saucer.fill", large: large, accessibilityLabel: "作業を終えて休憩へ", keys: settings.combo(for: .takeBreak).display) { engine.finishWork() }
+                        .help(large ? "" : "作業を終えて休憩へ（貯めた分だけ休める・\(settings.combo(for: .takeBreak).display)）")
                 }
             case .breakTime:
                 CircleButton(symbol: "gobackward.minus", large: large, accessibilityLabel: "休憩を5分縮める") { engine.shortenFiveMinutes() }
-                    .help("休憩を5分縮める")
+                    .help(large ? "" : "休憩を5分縮める")
                     .disabled(!engine.canShortenBreak)
                     .opacity(engine.canShortenBreak ? 1 : 0.35)
                 CircleButton(symbol: "goforward.plus", large: large, accessibilityLabel: "休憩を5分延長") { engine.extendFiveMinutes() } // +5分（M4）
-                    .help("休憩を5分延長")
-                CircleButton(symbol: engine.isPaused ? "play.fill" : "pause.fill", prominent: true, large: large, accessibilityLabel: engine.isPaused ? "再開" : "一時停止") { engine.togglePause() }
-                    .help(engine.isPaused ? "再開" : "一時停止")
+                    .help(large ? "" : "休憩を5分延長")
+                CircleButton(symbol: engine.isPaused ? "play.fill" : "pause.fill", prominent: true, large: large, accessibilityLabel: engine.isPaused ? "再開" : "一時停止", keys: settings.combo(for: .toggle).display) { engine.togglePause() }
+                    .help(large ? "" : engine.isPaused ? "再開" : "一時停止")
                 CircleButton(symbol: "forward.end.fill", large: large, accessibilityLabel: "休憩をスキップ") { engine.skipBreak() }       // スキップ（M4）
-                    .help("休憩をスキップ")
+                    .help(large ? "" : "休憩をスキップ")
             }
         }
+    }
+}
+
+/// 母艦のボタンに乗せたときの吹き出し。何をするか＋（あれば）同じことができるキー
+struct HoverTip: View {
+    let label: String
+    let keys: String?
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(label)
+                .pomoFont(12, weight: .bold)
+                .foregroundStyle(Tokens.sumi)
+            if let keys {
+                KeyCaps(keys: keys)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 7)
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(.white)
+                .shadow(color: .black.opacity(0.14), radius: 10, y: 4)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(Tokens.line, lineWidth: 1)
+        )
     }
 }
 
@@ -344,8 +373,12 @@ struct CircleButton: View {
     /// 母艦のタイマーカード用の大型スタイル。パネルはデフォルト（false）のまま挙動・見た目とも不変
     var large = false
     var accessibilityLabel: String = ""
+    /// 母艦（large）で乗せたときに上へ出す吹き出しのキー。必要な人だけが気づけばよいので、常には出さない #86
+    var keys: String? = nil
     let action: () -> Void
     @State private var hovered = false
+    @State private var showTip = false
+    @State private var tipTask: Task<Void, Never>?
 
     private var diameter: CGFloat { large ? (prominent ? 56 : 44) : (prominent ? 40 : 32) }
     private var iconSize: CGFloat { large ? (prominent ? 20 : 15) : (prominent ? 15 : 12) }
@@ -368,7 +401,30 @@ struct CircleButton: View {
                     .animation(.easeOut(duration: 0.15), value: hovered)
             }
             .buttonStyle(PressableButtonStyle())
-            .onHover { hovered = $0 }
+            .onHover { h in
+                hovered = h
+                tipTask?.cancel()
+                if h {
+                    tipTask = Task {
+                        try? await Task.sleep(for: .milliseconds(450))
+                        guard !Task.isCancelled else { return }
+                        showTip = true
+                    }
+                } else {
+                    showTip = false
+                }
+            }
+            .overlay(alignment: .top) {
+                if showTip, !accessibilityLabel.isEmpty {
+                    HoverTip(label: accessibilityLabel, keys: keys)
+                        .fixedSize()
+                        .alignmentGuide(.top) { d in d[.bottom] + 10 }
+                        .transition(.opacity.combined(with: .offset(y: 4)))
+                        .allowsHitTesting(false)
+                }
+            }
+            .animation(.easeOut(duration: 0.15), value: showTip)
+            .zIndex(showTip ? 1 : 0)
             .accessibilityLabel(accessibilityLabel)
         } else {
             Button(action: action) {

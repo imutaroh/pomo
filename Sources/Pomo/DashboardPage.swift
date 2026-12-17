@@ -10,8 +10,6 @@ struct DashboardPage: View {
     /// 計測には触らず、母艦を閉じてパネルへ戻る
     var shrinkToPanel: () -> Void
 
-    @State private var controlsHovered = false
-
     /// 待機中はモード選択と時間設定が挟まるぶん、行間を詰める
     private var stackSpacing: CGFloat { engine.phase == .idle ? 18 : 22 }
 
@@ -73,7 +71,7 @@ struct DashboardPage: View {
                         .contentTransition(.numericText())
                 }
                 InlineLink(title: "パネルへ", symbol: "rectangle.bottomthird.inset.filled", action: shrinkToPanel)
-                    .help("ウィンドウを閉じて、フローティングパネルで続ける")
+                    .help("ウィンドウを閉じて、フローティングパネルで続ける（Space）")
             }
         }
     }
@@ -129,16 +127,9 @@ struct DashboardPage: View {
                 PostponePill(engine: engine)
             }
 
-            // キーは必要な人向けなので、操作に手を伸ばしたとき（ボタン列に乗せたとき）だけ薄く見せる #86
-            VStack(spacing: 12) {
-                TimerControlsView(engine: engine, settings: settings, large: true, hideTimerAdjust: true)
-                shortcutHints
-                    .opacity(controlsHovered ? 1 : 0)
-                    .animation(.easeOut(duration: 0.2), value: controlsHovered)
-            }
-            .padding(.top, engine.phase == .idle ? 0 : 6)
-            .contentShape(Rectangle())
-            .onHover { controlsHovered = $0 }
+            // キーは必要な人向けなので、ボタンに乗せたときの吹き出し（HoverTip）にだけ出す #86
+            TimerControlsView(engine: engine, settings: settings, large: true, hideTimerAdjust: true)
+                .padding(.top, engine.phase == .idle ? 0 : 6)
         }
     }
 
@@ -169,49 +160,6 @@ struct DashboardPage: View {
             }
             .padding(.horizontal, 18)
             .accessibilityElement(children: .combine)
-        }
-    }
-
-    /// 押す場所のすぐ下に、同じことができるキーを見せる（Paco の「編集 ⌘ E」の作法 #86）。
-    /// ただしショートカットは必要な人向けなので常には出さず、ボタン列に乗せたときだけ現れる。いま効くキーだけを状態ごとに出す
-    /// キーは設定で変えられるので、表示も設定から引く。Space（パネルへ戻る）は空きがあるときだけ最後に置く。
-    /// 多くても2つ（420 幅に3つは収まらない）。待機中のポモドーロ/タイマーは時間設定の行が増えて
-    /// 540 の高さに収まらなくなるので出さない
-    private var hints: [(keys: String, label: String)] {
-        if engine.phase == .idle && (settings.mode == .pomodoro || settings.mode == .timer) { return [] }
-        let toggle = settings.combo(for: .toggle).display
-        let takeBreak = settings.combo(for: .takeBreak).display
-        var list: [(String, String)] = []
-        switch engine.phase {
-        case .idle:
-            if settings.mode != .clock { list.append((toggle, "開始")) }
-            if engine.pendingBreakDuration != nil { list.append((takeBreak, "休憩を受け取る")) }
-        case .work:
-            list.append((toggle, engine.isPaused ? "再開" : "一時停止"))
-            if engine.activeMode == .flow || engine.activeMode == .pomodoro { list.append((takeBreak, "休憩へ")) }
-        case .breakTime:
-            list.append((toggle, engine.isPaused ? "再開" : "一時停止"))
-        }
-        if list.count < 2 { list.append(("Space", "パネルへ")) }
-        return list
-    }
-
-    @ViewBuilder
-    private var shortcutHints: some View {
-        let items = hints
-        if !items.isEmpty {
-            HStack(spacing: 14) {
-                ForEach(items, id: \.label) { item in
-                    HStack(spacing: 5) {
-                        KeyCaps(keys: item.keys)
-                        Text(item.label)
-                            .pomoFont(11, weight: .medium)
-                            .foregroundStyle(Tokens.sumiTertiary)
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-            }
-            .transition(.opacity)
         }
     }
 

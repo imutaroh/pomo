@@ -28,6 +28,11 @@ enum DemoRender {
         engine.settingsChanged()
         engine.startWork()
         save(PostponePill(engine: engine).padding(20).background(Color.white), to: dir + "/postpone.png")
+        save(VStack(spacing: 10) {
+            HoverTip(label: "一時停止", keys: "⌃⌥P")
+            HoverTip(label: "作業を終えて休憩へ", keys: "⌃⌥B")
+            HoverTip(label: "リセット", keys: nil)
+        }.padding(24).background(Tokens.canvas), to: dir + "/tip.png")
         engine.reset()
         Settings.shared.mode = .flow
         exit(0)
