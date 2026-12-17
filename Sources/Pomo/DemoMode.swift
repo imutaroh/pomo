@@ -34,6 +34,30 @@ enum DemoRender {
         frame("b0", skip: true)
         for i in 1...2 { engine.demoAdvanceCountdown(1); frame("b\(i)", skip: true) }
         engine.reset()
+        // ホームページの動画の母艦の場面を差し替える連番。ScrollView は ImageRenderer で描けないので、
+        // 画面に出さないウィンドウに載せて描く
+        Settings.shared.mode = .flow
+        engine.settingsChanged()
+        engine.startWork()
+        engine.demoBackdate(38 * 60 + 17)
+        let state = MainWindowState()
+        let host = NSHostingView(rootView: MainWindowView(engine: engine, state: state, shrinkToPanel: {}, finishOnboarding: {}, replayOnboarding: {})
+            .environment(\.controlActiveState, .key))
+        host.frame = NSRect(x: 0, y: 0, width: 420, height: 540)
+        let off = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        off.appearance = NSAppearance(named: .aqua)
+        off.contentView = host
+        for i in 0...5 {
+            // 描くまでに実時間が 0.25 秒進むので、その分を引いて 1 秒刻みにする
+            if i > 0 { engine.demoBackdate(0.75) }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+            host.layoutSubtreeIfNeeded()
+            if let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) {
+                host.cacheDisplay(in: host.bounds, to: rep)
+                try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: dir + "/win_\(i).png"))
+            }
+        }
+        engine.reset()
         Settings.shared.mode = .pomodoro
         engine.settingsChanged()
         engine.startWork()
