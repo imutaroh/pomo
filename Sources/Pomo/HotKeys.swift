@@ -30,6 +30,8 @@ final class HotKeyManager {
     private var lastPanelMove = Date.distantPast
     private var spaceWatchdog: Timer?
     private static let spaceWindow: TimeInterval = 2
+    /// ⌃⌥T で出した直後・母艦から戻った直後に、乗せなくても Space を拾う長さ
+    private static let spaceGrace: TimeInterval = 3
     /// 母艦から Space でパネルへ戻った直後は、カーソルがパネルの上に無くても Space で母艦へ戻れるようにする
     /// （Space の往復を続けて押せるように。#86）。この時刻までは乗せていなくても Space を拾う
     private var spaceGraceUntil = Date.distantPast
@@ -80,7 +82,10 @@ final class HotKeyManager {
         }
         switch id {
         case ShortcutAction.toggle.hotKeyID: engine.togglePause()
-        case ShortcutAction.panel.hotKeyID: panelController.toggleVisibility()
+        case ShortcutAction.panel.hotKeyID:
+            panelController.toggleVisibility()
+            // ⌃⌥T でパネルを出した直後も、乗せずに Space で母艦との往復を始められるように（#86）
+            if panelController.isShown { allowSpaceBriefly() }
         case ShortcutAction.takeBreak.hotKeyID: takeBreak()
         case Self.spaceID:
             spaceGraceUntil = .distantPast
@@ -152,7 +157,7 @@ final class HotKeyManager {
     /// 母艦の Space でパネルへ戻ったときに呼ばれる。2 秒間だけ、乗せていなくても Space で母艦へ戻れる
     func allowSpaceBriefly() {
         guard !HotKeyStatus.shared.suspended else { return }
-        spaceGraceUntil = Date().addingTimeInterval(Self.spaceWindow)
+        spaceGraceUntil = Date().addingTimeInterval(Self.spaceGrace)
         registerSpace()
     }
 
