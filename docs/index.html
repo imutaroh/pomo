@@ -48,7 +48,11 @@
 .film-frame:hover .film-toggle, .film-toggle:focus-visible { opacity: 1; }
 .film-toggle svg { width: 14px; height: 14px; }
 @media (hover: none) { .film-toggle { opacity: 1; } }
-@media (max-width: 640px) { .film-frame { border-radius: 14px; aspect-ratio: 4 / 3; } .film video { object-position: 100% 50%; } }
+/* 動画でいま何をしているかを、下のチップで示す（押すとその場面へ移る） */
+.chaps { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 20px auto 0; max-width: 1040px; }
+.chap { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border: 0; border-radius: 999px; background: var(--gray); color: var(--btn); font-weight: 800; font-size: 14px; cursor: pointer; transition: background .2s, color .2s; }
+.chap[aria-current="true"] { background: var(--ink); color: #fff; }
+@media (max-width: 640px) { .film-frame { border-radius: 14px; aspect-ratio: 4 / 3; } .film video { object-position: 100% 50%; } .chap { font-size: 13px; padding: 6px 12px; } }
 
 /* ===== sections ===== */
 .sec { padding-top: 104px; }
@@ -169,6 +173,14 @@
       </div>
       <figcaption class="sr-only">Quiet の画面を収めた動画（音声なし）</figcaption>
     </figure>
+    <div class="chaps" role="group" aria-label="動画でしている操作。押すとその場面へ移ります">
+      <button type="button" class="chap" data-t="0" aria-current="true">計測中は透けて浮かぶ</button>
+      <button type="button" class="chap" data-t="2.8">カーソルを乗せる</button>
+      <button type="button" class="chap" data-t="4.8">ウィンドウに大きく</button>
+      <button type="button" class="chap" data-t="10.9">作業を終えて休む</button>
+      <button type="button" class="chap" data-t="13.8">休憩を5分縮める</button>
+      <button type="button" class="chap" data-t="15.8">小さくして続ける</button>
+    </div>
   </section>
 
   <!-- ========== 2. erase the noise ========== -->
@@ -314,6 +326,17 @@
     function syncBtn() { tg.innerHTML = v.paused ? PLAY : PAUSE; tg.setAttribute("aria-label", v.paused ? "再生" : "一時停止"); }
     tg.addEventListener("click", function () { if (v.paused) v.play(); else v.pause(); });
     v.addEventListener("play", syncBtn); v.addEventListener("pause", syncBtn);
+    var chaps = Array.prototype.slice.call(document.querySelectorAll(".chap"));
+    var times = chaps.map(function (c) { return +c.getAttribute("data-t"); });
+    function mark(i) { chaps.forEach(function (c, k) { if (k === i) c.setAttribute("aria-current", "true"); else c.removeAttribute("aria-current"); }); }
+    v.addEventListener("timeupdate", function () {
+      var i = 0;
+      for (var k = 0; k < times.length; k++) if (v.currentTime + 0.05 >= times[k]) i = k;
+      mark(i);
+    });
+    chaps.forEach(function (c, i) {
+      c.addEventListener("click", function () { v.currentTime = times[i] + 0.05; v.play(); mark(i); });
+    });
     syncBtn();
   })();
 
