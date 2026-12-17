@@ -41,20 +41,29 @@
 .hero .lead { color: var(--sub); font-size: clamp(1rem, 2.2vw, 1.15rem); font-weight: 600; }
 .hero .req { margin-top: 10px; color: var(--mute); font-size: 13px; font-weight: 600; }
 
-.desk { position: relative; margin: 44px auto 0; max-width: 880px; height: 440px; border-radius: 26px; background: linear-gradient(180deg, #eaf7ff 0%, #f6fbfe 100%); overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
-.desk-win { position: absolute; left: 6%; top: 9%; width: 60%; bottom: 0; border-radius: 14px 14px 0 0; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 20px 40px -24px rgba(8,13,18,.25); padding: 44px 32px 0; text-align: left; }
-.desk-win::before { content: ""; position: absolute; left: 16px; top: 16px; width: 44px; height: 10px; background: radial-gradient(circle at 5px 5px, #ff5f57 4.5px, transparent 5px), radial-gradient(circle at 22px 5px, #febc2e 4.5px, transparent 5px), radial-gradient(circle at 39px 5px, #28c840 4.5px, transparent 5px); }
-.desk-win i { display: block; height: 9px; border-radius: 5px; background: var(--gray); margin: 0 0 15px; }
-.desk-win i.h { height: 14px; width: 42%; background: #dfe6ea; margin-bottom: 22px; }
+.film { margin: 44px auto 0; max-width: 1040px; }
+.film-frame { position: relative; border-radius: 22px; overflow: hidden; background: #dfeefa; box-shadow: 0 0 0 1px var(--line), 0 30px 70px -30px rgba(8,13,18,.35); aspect-ratio: 1040 / 585; }
+.film video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.film-toggle { position: absolute; right: 14px; bottom: 14px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255,255,255,.85); color: var(--ink); display: grid; place-items: center; cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); opacity: .0; transition: opacity .2s; }
+.film-frame:hover .film-toggle, .film-toggle:focus-visible { opacity: 1; }
+.film-toggle svg { width: 14px; height: 14px; }
+.chaps { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 20px auto 0; max-width: 1040px; }
+.chap { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border: 0; border-radius: 999px; background: var(--gray); color: var(--btn); font-weight: 800; font-size: 14px; cursor: pointer; transition: background .2s, color .2s; }
+.chap kbd { font-size: 12px; min-width: 22px; height: 22px; }
+.chap kbd + kbd { margin-left: 0; }
+.chap[aria-current="true"] { background: var(--ink); color: #fff; }
+.chap[aria-current="true"] kbd { background: #2a3239; color: #fff; box-shadow: inset 0 -2px 0 #111, 0 0 0 1px #3a444c; }
+.keys-note { margin-top: 12px; font-size: 13px; color: var(--mute); font-weight: 600; text-align: center; }
+@media (max-width: 640px) { .film-frame { border-radius: 14px; aspect-ratio: 4 / 3; } .film video { object-position: 100% 50%; } .chap { font-size: 13px; padding: 6px 12px; } }
 
 /* the panel (shared look: hero, stage, model) */
-.panel { position: relative; width: 236px; padding: 14px 16px 14px; border-radius: var(--r-panel); background: rgba(255,255,255,.78); backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6); box-shadow: var(--shadow-panel), inset 0 0 0 1px rgba(255,255,255,.7); text-align: left; transition: opacity .35s ease, transform .35s ease; }
-.p-bar { height: 4px; border-radius: 2px; background: var(--sky); overflow: hidden; }
+.panel { position: relative; width: 200px; padding: 14px 14px 14px; border-radius: var(--r-panel); background: rgba(255,255,255,.78); backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6); box-shadow: var(--shadow-panel), inset 0 0 0 1px rgba(255,255,255,.7); text-align: left; transition: opacity .35s ease, transform .35s ease; }
+.p-bar { height: 4px; margin: 0 14px; border-radius: 2px; background: var(--sky); overflow: hidden; }
 .p-bar b { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 2px; transition: width .6s linear; }
 .p-bar.is-idle b { width: 0 !important; }
-.p-mid { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding-top: 10px; }
+.p-mid { display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: 10px; text-align: center; }
 .p-label { font-size: 11px; font-weight: 800; color: var(--sub); letter-spacing: .04em; transition: opacity .25s; }
-.p-time { font-family: var(--round); font-variant-numeric: tabular-nums; font-weight: 800; font-size: 44px; line-height: 1.05; letter-spacing: -.02em; }
+.p-time { font-family: var(--round); font-variant-numeric: tabular-nums; font-weight: 800; font-size: 46px; line-height: 1.05; letter-spacing: -.02em; }
 .p-detail { font-size: 12px; color: var(--sub); font-weight: 700; }
 .p-detail:empty { display: none; }
 .p-pill { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; padding: 3px 10px 3px 8px; border: 0; border-radius: 999px; background: var(--sky); color: var(--accent-ink); font-family: var(--round); font-variant-numeric: tabular-nums; font-weight: 800; font-size: 12.5px; cursor: default; }
@@ -69,45 +78,6 @@
 .panel:not(.is-armed) .cbtn, .panel:not(.is-armed) button.p-pill { opacity: .45; pointer-events: none; }
 .panel.is-focus { opacity: .38; }
 .panel.is-focus:hover { opacity: 1; }
-
-/* hero panel + window */
-.desk .panel { position: absolute; right: 7%; top: 13%; }
-.desk.is-running .panel { opacity: .9; }
-.desk.is-hidden .panel { opacity: 0; transform: translateY(-8px) scale(.97); pointer-events: none; }
-.desk.is-big .panel { opacity: 0; transform: scale(1.4); pointer-events: none; }
-.qw { position: absolute; right: 7%; top: 7%; width: 300px; height: 380px; border-radius: 16px; background: var(--bg); box-shadow: 0 0 0 1px var(--line), 0 30px 60px -20px rgba(8,13,18,.35); display: flex; flex-direction: column; align-items: center; padding: 34px 20px 18px; opacity: 0; transform: scale(.6); transform-origin: top right; pointer-events: none; transition: opacity .3s ease, transform .35s cubic-bezier(.2,.8,.2,1.1); }
-.qw::before { content: ""; position: absolute; left: 12px; top: 12px; width: 40px; height: 9px; background: radial-gradient(circle at 4.5px 4.5px, #ff5f57 4px, transparent 4.5px), radial-gradient(circle at 20px 4.5px, #febc2e 4px, transparent 4.5px), radial-gradient(circle at 35.5px 4.5px, #28c840 4px, transparent 4.5px); }
-.desk.is-big .qw { opacity: 1; transform: none; pointer-events: auto; }
-.qw-status { font-size: 12px; font-weight: 800; color: var(--accent-ink); background: var(--sky); padding: 3px 10px; border-radius: 999px; }
-.qw-ring { position: relative; width: 190px; height: 190px; margin: 18px 0 14px; }
-.qw-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-.qw-ring circle { fill: none; stroke-width: 10; }
-.qw-ring .tr { stroke: var(--sky); }
-.qw-ring .pr { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .6s linear; }
-.qw-ring .in { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
-.qw-time { font-family: var(--round); font-variant-numeric: tabular-nums; font-weight: 800; font-size: 40px; line-height: 1; }
-.qw-sub { margin-top: 6px; font-size: 12px; font-weight: 800; color: var(--accent-ink); font-family: var(--round); font-variant-numeric: tabular-nums; }
-.qw-hint { margin-top: auto; font-size: 12px; color: var(--mute); font-weight: 700; }
-.desk-note { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); font-size: 12px; color: var(--mute); font-weight: 700; white-space: nowrap; opacity: 0; transition: opacity .3s; }
-.desk.is-hidden .desk-note.n-hidden { opacity: 1; }
-
-.keys-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 22px auto 0; max-width: 880px; }
-.key { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px 8px 10px; border: 0; border-radius: 14px; background: var(--gray); cursor: pointer; font-weight: 800; font-size: 14px; color: var(--btn); transition: background .15s, transform .12s; }
-.key:hover { background: #e4e9ec; }
-.key .caps { display: inline-flex; gap: 3px; }
-.key kbd { font-size: 13px; min-width: 26px; height: 26px; transition: background .15s, color .15s, box-shadow .15s, transform .12s; }
-.key.is-lit kbd { background: var(--accent); color: #fff; box-shadow: inset 0 -2px 0 #0086d6, 0 0 0 1px #0086d6; transform: translateY(1px); }
-.key.is-lit { transform: scale(.98); }
-.keys-note { margin-top: 12px; font-size: 13px; color: var(--mute); font-weight: 600; text-align: center; }
-@media (max-width: 720px) {
-  .desk { height: 400px; border-radius: 20px; }
-  .desk-win { left: 5%; width: 84%; top: 46%; padding: 38px 20px 0; }
-  .desk .panel { right: 50%; transform: translateX(50%); top: 7%; }
-  .desk.is-hidden .panel { transform: translateX(50%) translateY(-8px) scale(.97); }
-  .desk.is-big .panel { transform: translateX(50%) scale(1.3); }
-  .qw { right: 50%; top: 4%; height: 360px; width: 270px; transform-origin: top center; transform: translateX(50%) scale(.6); }
-  .desk.is-big .qw { transform: translateX(50%); }
-}
 
 /* ===== sections ===== */
 .sec { padding-top: 104px; }
@@ -245,31 +215,31 @@
 /* break */
 .schem { background: var(--gray); border-radius: 26px; padding: 22px; }
 .displays { display: flex; gap: 14px; align-items: flex-end; }
-.disp { flex: 1.6; aspect-ratio: 16 / 10; border-radius: 14px; background: var(--sky); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-shadow: 0 0 0 6px #1b232b; }
+.disp { flex: 1.6; aspect-ratio: 16 / 10; border-radius: 14px; background: radial-gradient(ellipse at 50% 55%, rgba(0,120,190,.45), transparent 65%), #101a24; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-shadow: 0 0 0 6px #1b232b; }
 .disp.sm { flex: 1; }
-.disp .h { font-size: 12px; font-weight: 800; color: var(--sub); }
+.disp .h { font-size: 12px; font-weight: 800; color: rgba(255,255,255,.7); }
 .disp .t { font-family: var(--round); font-variant-numeric: tabular-nums; font-weight: 800; font-size: clamp(26px, 4vw, 40px); line-height: 1.05; }
 .disp.sm .t { font-size: clamp(18px, 2.6vw, 26px); }
-.disp .w { font-size: 11px; color: var(--accent-ink); font-weight: 800; }
+.disp .w { font-size: 11px; color: var(--accent); font-weight: 800; }
 .disp .ps { display: flex; gap: 4px; margin-top: 6px; }
-.disp .ps span { font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--surface); color: var(--btn); }
+.disp .ps span { font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,.14); color: #fff; }
 .schem-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 26px; }
 .schem-foot p { font-size: 13px; color: var(--sub); font-weight: 600; }
 
 /* overlay */
-.brk-ov { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: rgba(231, 247, 255, .9); backdrop-filter: blur(24px) saturate(1.4); -webkit-backdrop-filter: blur(24px) saturate(1.4); opacity: 0; transition: opacity .45s ease; text-align: center; padding: 24px; }
+.brk-ov { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: radial-gradient(ellipse at 50% 55%, rgba(0,120,190,.35), transparent 60%), rgba(10,18,26,.9); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); opacity: 0; transition: opacity .45s ease; text-align: center; padding: 24px; color: #fff; }
 .brk-ov.is-on { opacity: 1; }
 .brk-ov[hidden] { display: none; }
-.o-title { font-weight: 800; font-size: 18px; color: var(--sub); }
+.o-title { font-weight: 800; font-size: 20px; color: rgba(255,255,255,.7); }
 .o-time { font-family: var(--round); font-variant-numeric: tabular-nums; font-weight: 800; font-size: clamp(88px, 18vw, 168px); line-height: 1; letter-spacing: -.03em; }
-.o-worked { font-family: var(--round); font-weight: 800; color: var(--accent-ink); font-size: 16px; }
-.o-bar { width: min(360px, 70vw); height: 6px; border-radius: 3px; background: rgba(0,162,255,.15); overflow: hidden; margin: 18px 0 26px; }
+.o-worked { font-family: var(--round); font-weight: 800; color: var(--accent); font-size: 16px; margin-top: 18px; }
+.o-bar { width: min(360px, 70vw); height: 4px; border-radius: 2px; background: rgba(255,255,255,.12); overflow: hidden; margin: 18px 0 26px; }
 .o-bar b { display: block; height: 100%; width: 0; background: var(--accent); transition: width .6s linear; }
 .o-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-.pill-btn { padding: 10px 20px; border-radius: 999px; border: 0; background: var(--surface); color: var(--btn); font-weight: 800; font-size: 15px; cursor: pointer; box-shadow: 0 0 0 1px var(--line); }
-.pill-btn:hover { background: var(--gray); }
+.pill-btn { padding: 10px 22px; border-radius: 999px; border: 0; background: rgba(255,255,255,.14); color: #fff; font-weight: 800; font-size: 15px; cursor: pointer; }
+.pill-btn:hover { background: rgba(255,255,255,.22); }
 .pill-btn:disabled { opacity: .4; cursor: default; }
-.o-foot { position: absolute; bottom: 24px; font-size: 12px; color: var(--mute); font-weight: 700; }
+.o-foot { position: absolute; bottom: 24px; font-size: 12px; color: rgba(255,255,255,.5); font-weight: 700; }
 
 /* nothing */
 .keep-list { list-style: none; margin: 0; padding: 0; background: var(--gray); border-radius: var(--r-card); padding: 8px 22px; }
@@ -325,34 +295,22 @@
     <p class="lead">Mac の画面の端に浮かぶ、小さなフロータイマー。<br class="br-sp">残ったのは、いまの時間だけ。</p>
     <p class="req">macOS 14+ · Apple Silicon · オープンソース</p>
 
-    <div class="desk" id="desk" role="group" aria-label="Quiet の見本。下のキーで操作できる">
-      <div class="desk-win" aria-hidden="true"><i class="h"></i><i style="width:88%"></i><i style="width:72%"></i><i style="width:94%"></i><i style="width:60%"></i><i style="width:82%"></i><i style="width:46%"></i><i style="width:76%"></i><i style="width:90%"></i></div>
-      <div class="panel" id="qp" aria-hidden="true">
-        <div class="p-bar" id="qp-bar"><b id="qp-fill"></b></div>
-        <div class="p-mid">
-          <div class="p-label" id="qp-label">いつでもどうぞ</div>
-          <div class="p-time" id="qp-time">00:00</div>
-          <div class="p-pill" id="qp-pill" hidden><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 4h9v4.5A3.5 3.5 0 017.5 12h-2A3.5 3.5 0 012 8.5zM11 5h1.2A1.8 1.8 0 0114 6.8v.4A1.8 1.8 0 0112.2 9H11V8h1.2a.8.8 0 00.8-.8v-.4a.8.8 0 00-.8-.8H11zM1 13.2h11v1H1z"/></svg><span id="qp-pill-t">休憩 +01:00</span></div>
-        </div>
+    <figure class="film">
+      <div class="film-frame">
+        <video id="film" src="media/demo.mp4" poster="media/demo-poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="Mac の上で動く Quiet の画面収録。計測中のパネルは透けていて、カーソルを乗せると操作が現れる。Space でウィンドウに大きくなり、作業を終えると全画面の休憩画面に変わる"></video>
+        <button type="button" class="film-toggle" id="film-toggle" aria-label="一時停止"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></svg></button>
       </div>
-      <div class="qw" id="qw" aria-hidden="true">
-        <span class="qw-status" id="qw-status">待機中</span>
-        <div class="qw-ring">
-          <svg viewBox="0 0 200 200"><circle class="tr" cx="100" cy="100" r="88"/><circle class="pr" id="qw-ring" cx="100" cy="100" r="88" stroke-dasharray="552.9" stroke-dashoffset="552.9"/></svg>
-          <div class="in"><span class="qw-time" id="qw-time">00:00</span><span class="qw-sub" id="qw-sub">フロー</span></div>
-        </div>
-        <p class="qw-hint">Space でパネルへ</p>
-      </div>
-      <p class="desk-note n-hidden" aria-hidden="true">⌃⌥T でもう一度</p>
+      <figcaption class="sr-only">Quiet の実際の画面を収録した動画（音声なし）</figcaption>
+    </figure>
+    <div class="chaps" role="group" aria-label="動画の場面へ移る">
+      <button type="button" class="chap" data-t="0" aria-current="true"><span>透けて浮かぶ</span></button>
+      <button type="button" class="chap" data-t="2.5"><span>乗せると現れる</span></button>
+      <button type="button" class="chap" data-t="5"><kbd>Space</kbd><span>大きく</span></button>
+      <button type="button" class="chap" data-t="11"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>B</kbd><span>休む</span></button>
+      <button type="button" class="chap" data-t="14"><span>−5分</span></button>
+      <button type="button" class="chap" data-t="16"><span>小さく</span></button>
     </div>
-    <div class="keys-row" role="group" aria-label="見本を操作するキー">
-      <button type="button" class="key" data-key="play"><span class="caps" aria-hidden="true"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>P</kbd></span><span id="k-play-t">始める</span></button>
-      <button type="button" class="key" data-key="brk"><span class="caps" aria-hidden="true"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>B</kbd></span><span>休む</span></button>
-      <button type="button" class="key" data-key="panel"><span class="caps" aria-hidden="true"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>T</kbd></span><span id="k-panel-t">隠す</span></button>
-      <button type="button" class="key" data-key="space"><span class="caps" aria-hidden="true"><kbd>Space</kbd></span><span id="k-space-t">大きく</span></button>
-    </div>
-    <p class="keys-note">キーボードでも押せます。<kbd>P</kbd> <kbd>B</kbd> <kbd>T</kbd> だけでも動きます。Space はパネルに乗せて。</p>
-    <p class="sr-only" id="q-live" aria-live="polite"></p>
+    <p class="keys-note">本物の Quiet を、そのまま収録しました。</p>
   </section>
 
   <!-- ========== keyboard ========== -->
@@ -565,7 +523,7 @@
             <div class="disp sm"><span class="h">ひと休み</span><span class="t">09:00</span></div>
           </div>
           <div class="schem-foot">
-            <p>全ディスプレイを、淡い空色の幕が覆います。</p>
+            <p>全ディスプレイを、夜の色の幕が覆います。</p>
             <button class="btn btn-ink" type="button" id="try-break">休憩画面を見てみる <span aria-hidden="true">→</span></button>
           </div>
         </div>
@@ -664,75 +622,31 @@
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function fmt(s) { s = Math.max(0, Math.round(s)); return pad(Math.floor(s / 60)) + ":" + pad(s % 60); }
 
-  /* ================= hero: 本物と同じキーで動くパネル（#86） ================= */
+  /* ================= hero: 本物の画面収録と場面のチップ ================= */
   (function () {
-    var desk = $("desk");
-    var Q = { phase: "idle", paused: false, elapsed: 0, brkRemain: 0, brkTotal: 0, lastWork: 0, hidden: false, big: false };
-    var timer = 0, over = false, RING = 552.9;
-    function bank() { return Math.max(60, Math.floor(Q.elapsed / 5)); }
-    function render() {
-      var label = "いつでもどうぞ", status = "待機中", time = "00:00", prog = 0, sub = "フロー";
-      if (Q.phase === "work") { label = Q.paused ? "一時停止" : "集中"; status = Q.paused ? "一時停止中" : "集中しています"; time = fmt(Q.elapsed); prog = Math.min(1, Q.elapsed / 1500); sub = "休憩 +" + fmt(bank()); }
-      if (Q.phase === "break") { label = Q.paused ? "一時停止" : "休憩"; status = Q.paused ? "一時停止中" : "休憩中"; time = fmt(Q.brkRemain); prog = Q.brkTotal ? 1 - Q.brkRemain / Q.brkTotal : 0; sub = "今回の集中 " + fmt(Q.lastWork); }
-      $("qp-label").textContent = label;
-      $("qp-time").textContent = time;
-      $("qp-fill").style.width = (prog * 100).toFixed(1) + "%";
-      $("qp-bar").classList.toggle("is-idle", Q.phase === "idle");
-      $("qp-pill").hidden = Q.phase !== "work";
-      $("qp-pill-t").textContent = "休憩 +" + fmt(bank());
-      $("qw-status").textContent = status;
-      $("qw-time").textContent = time;
-      $("qw-sub").textContent = sub;
-      $("qw-ring").setAttribute("stroke-dashoffset", (RING * (1 - prog)).toFixed(1));
-      desk.classList.toggle("is-hidden", Q.hidden);
-      desk.classList.toggle("is-big", Q.big);
-      desk.classList.toggle("is-running", Q.phase !== "idle" && !Q.paused);
-      $("k-play-t").textContent = Q.phase === "idle" ? "始める" : (Q.paused ? "再開" : "止める");
-      $("k-panel-t").textContent = Q.hidden ? "出す" : "隠す";
-      $("k-space-t").textContent = Q.big ? "小さく" : "大きく";
-      return status;
+    var v = $("film"), tg = $("film-toggle");
+    var chaps = Array.prototype.slice.call(document.querySelectorAll(".chap"));
+    var times = chaps.map(function (c) { return +c.getAttribute("data-t"); });
+    if (reduce) { v.removeAttribute("autoplay"); v.pause(); }
+    function syncBtn() {
+      var paused = v.paused;
+      tg.innerHTML = paused ? '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.6v10.8a.6.6 0 00.9.5l8.4-5.4a.6.6 0 000-1L5.4 2.1a.6.6 0 00-.9.5z"/></svg>' : '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></svg>';
+      tg.setAttribute("aria-label", paused ? "再生" : "一時停止");
     }
-    function loop() {
-      var on = Q.phase !== "idle" && !Q.paused && !document.hidden;
-      if (on && !timer) timer = setInterval(tick, 1000);
-      if (!on && timer) { clearInterval(timer); timer = 0; }
-    }
-    function tick() {
-      if (Q.phase === "work") Q.elapsed += 1;
-      else if (Q.phase === "break") { Q.brkRemain -= 1; if (Q.brkRemain <= 0) { Q.phase = "idle"; Q.elapsed = 0; } }
-      render(); loop();
-    }
-    var actions = {
-      play: function () { if (Q.phase === "idle") { Q.phase = "work"; Q.elapsed = 0; Q.paused = false; } else Q.paused = !Q.paused; if (Q.hidden) Q.hidden = false; },
-      brk: function () { if (Q.phase !== "work") return; Q.lastWork = Q.elapsed; Q.brkTotal = Q.brkRemain = bank(); Q.phase = "break"; Q.paused = false; Q.elapsed = 0; },
-      panel: function () { Q.hidden = !Q.hidden; if (Q.hidden) Q.big = false; },
-      space: function () { if (!Q.hidden) Q.big = !Q.big; }
-    };
-    var litTimers = {};
-    function fire(name) {
-      actions[name]();
-      var k = document.querySelector('[data-key="' + name + '"]');
-      if (k) { k.classList.add("is-lit"); clearTimeout(litTimers[name]); litTimers[name] = setTimeout(function () { k.classList.remove("is-lit"); }, 260); }
-      var s = render(); loop();
-      $("q-live").textContent = Q.hidden ? "パネルを隠しました" : (Q.big ? "ウィンドウ: " : "パネル: ") + s;
-    }
-    Array.prototype.forEach.call(document.querySelectorAll("[data-key]"), function (b) {
-      b.addEventListener("click", function () { fire(b.getAttribute("data-key")); });
+    tg.addEventListener("click", function () { if (v.paused) v.play(); else v.pause(); });
+    v.addEventListener("play", syncBtn); v.addEventListener("pause", syncBtn);
+    v.addEventListener("timeupdate", function () {
+      var i = 0;
+      for (var k = 0; k < times.length; k++) if (v.currentTime + 0.05 >= times[k]) i = k;
+      chaps.forEach(function (c, k) { if (k === i) c.setAttribute("aria-current", "true"); else c.removeAttribute("aria-current"); });
     });
-    desk.addEventListener("pointerenter", function () { over = true; });
-    desk.addEventListener("pointerleave", function () { over = false; });
-    document.addEventListener("visibilitychange", loop);
-    document.addEventListener("keydown", function (e) {
-      if (!$("brk").hidden || e.metaKey || e.repeat) return;
-      var t = e.target, tag = t && t.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
-      var combo = e.ctrlKey && e.altKey && !e.shiftKey, bare = !e.ctrlKey && !e.altKey && !e.shiftKey;
-      var map = { KeyP: "play", KeyB: "brk", KeyT: "panel" };
-      if (map[e.code] && (combo || bare)) { e.preventDefault(); fire(map[e.code]); return; }
-      /* Space は実物と同じく、パネル（見本）に乗せているときだけ。それ以外はページのスクロールのまま */
-      if (e.code === "Space" && bare && over && tag !== "BUTTON" && tag !== "SUMMARY" && tag !== "A") { e.preventDefault(); fire("space"); }
+    chaps.forEach(function (c) {
+      c.addEventListener("click", function () {
+        v.currentTime = +c.getAttribute("data-t"); v.play();
+        chaps.forEach(function (x) { if (x === c) x.setAttribute("aria-current", "true"); else x.removeAttribute("aria-current"); });
+      });
     });
-    render();
+    syncBtn();
   })();
 
   /* ================= signature: erase the noise ================= */
