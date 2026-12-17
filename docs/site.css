@@ -1,5 +1,8 @@
 /* Quiet サイト共通（トップと使い方）。アプリと同じ catnose 作品（Paco・Nani!?）の作法 #86
    値はアプリの DesignTokens.swift と揃える。空色 #00A2FF は塗りと図だけに使い、文字には濃い青を使う（白地でのコントラスト） */
+/* 数字だけの丸ゴシック。Safari は ui-rounded（アプリと同じ SF Pro Rounded）を使い、
+   それが無いブラウザ（Chrome など）だけがこれに落ちる。Nunito（SIL OFL、fonts/OFL.txt）から数字と : + − だけを切り出した */
+@font-face { font-family: "Quiet Digits"; src: url("fonts/quiet-digits.woff2") format("woff2"); font-weight: 200 1000; font-display: swap; unicode-range: U+0030-003A, U+002B, U+002D, U+2212; }
 :root {
   color-scheme: light;
   --bg: #fcfeff;
@@ -15,7 +18,7 @@
   --accent-ink: #006fae;
   --surface: #ffffff;
   --sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", system-ui, sans-serif;
-  --round: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", -apple-system, system-ui, sans-serif;
+  --round: ui-rounded, "SF Pro Rounded", "Quiet Digits", "Hiragino Maru Gothic ProN", -apple-system, system-ui, sans-serif;
   --r-panel: 20px;
   --r-card: 18px;
   --r-chip: 8px;

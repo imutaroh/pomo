@@ -57,13 +57,13 @@
 @media (max-width: 640px) { .film-frame { border-radius: 14px; aspect-ratio: 4 / 3; } .film video { object-position: 100% 50%; } .chap { font-size: 13px; padding: 6px 12px; } }
 
 /* the panel (shared look: hero, stage, model) */
-.panel { position: relative; width: 200px; padding: 14px 14px 14px; border-radius: var(--r-panel); background: rgba(255,255,255,.78); backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6); box-shadow: var(--shadow-panel), inset 0 0 0 1px rgba(255,255,255,.7); text-align: left; transition: opacity .35s ease, transform .35s ease; }
+.panel { position: relative; width: 200px; padding: 14px 14px 16px; border-radius: 24px; background: rgba(255,255,255,.72); backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6); box-shadow: var(--shadow-panel), 0 0 0 1px rgba(40,44,60,.22), inset 0 0 0 1px rgba(255,255,255,.7); text-align: left; transition: opacity .35s ease, transform .35s ease; }
 .p-bar { height: 4px; margin: 0 14px; border-radius: 2px; background: var(--sky); overflow: hidden; }
 .p-bar b { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 2px; transition: width .6s linear; }
 .p-bar.is-idle b { width: 0 !important; }
 .p-mid { display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: 10px; text-align: center; }
 .p-label { font-size: 11px; font-weight: 800; color: var(--sub); letter-spacing: .04em; transition: opacity .25s; }
-.p-time { font-family: var(--round); font-variant-numeric: tabular-nums; font-weight: 800; font-size: 46px; line-height: 1.05; letter-spacing: -.02em; }
+.p-time { font-family: var(--round); font-variant-numeric: tabular-nums; font-weight: 900; font-size: 54px; line-height: 1.05; letter-spacing: -.01em; }
 .p-detail { font-size: 12px; color: var(--sub); font-weight: 700; }
 .p-detail:empty { display: none; }
 .p-pill { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; padding: 3px 10px 3px 8px; border: 0; border-radius: 999px; background: var(--sky); color: var(--accent-ink); font-family: var(--round); font-variant-numeric: tabular-nums; font-weight: 800; font-size: 12.5px; cursor: default; }
@@ -323,7 +323,7 @@
           <div class="p-mid" aria-hidden="true">
             <div class="p-label">集中</div>
             <div class="p-time">21:05</div>
-            <div class="p-pill"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 4h9v4.5A3.5 3.5 0 017.5 12h-2A3.5 3.5 0 012 8.5zM11 5h1.2A1.8 1.8 0 0114 6.8v.4A1.8 1.8 0 0112.2 9H11V8h1.2a.8.8 0 00.8-.8v-.4a.8.8 0 00-.8-.8H11zM1 13.2h11v1H1z"/></svg><span>休憩 +04:13</span></div>
+            <div class="p-pill"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 4h9v4.5A3.5 3.5 0 017.5 12h-2A3.5 3.5 0 012 8.5zM11 5h1.2A1.8 1.8 0 0114 6.8v.4A1.8 1.8 0 0112.2 9H11V8h1.2a.8.8 0 00.8-.8v-.4a.8.8 0 00-.8-.8H11zM1 13.2h11v1H1z"/></svg><span>休憩 +4:13</span></div>
           </div>
         </div>
 
@@ -417,7 +417,7 @@
                 <div class="p-label" id="m-label">集中</div>
                 <div class="p-time" id="m-time">18:20</div>
                 <div class="p-detail" id="m-detail"></div>
-                <button type="button" class="p-pill" id="m-pill" aria-label="作業を終えて休憩へ"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 4h9v4.5A3.5 3.5 0 017.5 12h-2A3.5 3.5 0 012 8.5zM11 5h1.2A1.8 1.8 0 0114 6.8v.4A1.8 1.8 0 0112.2 9H11V8h1.2a.8.8 0 00.8-.8v-.4a.8.8 0 00-.8-.8H11zM1 13.2h11v1H1z"/></svg><span id="m-pill-t">休憩 +03:40</span></button>
+                <button type="button" class="p-pill" id="m-pill" aria-label="作業を終えて休憩へ"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 4h9v4.5A3.5 3.5 0 017.5 12h-2A3.5 3.5 0 012 8.5zM11 5h1.2A1.8 1.8 0 0114 6.8v.4A1.8 1.8 0 0112.2 9H11V8h1.2a.8.8 0 00.8-.8v-.4a.8.8 0 00-.8-.8H11zM1 13.2h11v1H1z"/></svg><span id="m-pill-t">休憩 +3:40</span></button>
               </div>
               <div class="p-controls" id="m-controls"></div>
             </div>
@@ -737,7 +737,7 @@
     $("m-bar").classList.toggle("is-sat", st.phase === "work" && prog >= 1);
     var pill = $("m-pill"), showPill = st.phase === "work";
     pill.hidden = !showPill; pill.tabIndex = showPill ? 0 : -1;
-    $("m-pill-t").textContent = "休憩 +" + fmt(banked());
+    $("m-pill-t").textContent = "休憩 +" + fmt(banked()).replace(/^0(\d)/, "$1");
     var key = st.phase + st.paused;
     if (key !== lastKey) { $("m-controls").innerHTML = controlsFor(); lastKey = key; }
 
