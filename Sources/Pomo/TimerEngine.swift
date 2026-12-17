@@ -270,6 +270,14 @@ final class TimerEngine: ObservableObject {
         lastTick = Date()
         refresh()
     }
+
+    /// 確認用の描き出しで、休憩の残りを秒単位で進める
+    func demoAdvanceCountdown(_ seconds: TimeInterval) {
+        endDate = endDate?.addingTimeInterval(-seconds)
+        segmentStart = segmentStart?.addingTimeInterval(-seconds)
+        lastTick = Date()
+        refresh()
+    }
     #endif
 
     /// 縮められるか（残りが1分を超えているか）。ボタンの出し分け用

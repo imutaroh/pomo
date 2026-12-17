@@ -154,6 +154,12 @@ struct BreakOverlayView: View {
     // スキップだけ3秒の間を置く（反射クリックの習慣化を防ぐ・one sec の研究知見）。
     // 「+5分」「小さく」は即時 = 延期と放棄を区別する
     @State private var skipEnabled = false
+
+    init(engine: TimerEngine, onCollapse: @escaping () -> Void, skipReady: Bool = false) {
+        self.engine = engine
+        self.onCollapse = onCollapse
+        _skipEnabled = State(initialValue: skipReady)
+    }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {

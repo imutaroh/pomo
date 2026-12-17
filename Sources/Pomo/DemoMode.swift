@@ -23,6 +23,16 @@ enum DemoRender {
         engine.finishWork()
         if engine.phase != .breakTime { engine.startBreak(duration: 460) }
         save(BreakOverlayView(engine: engine, onCollapse: {}).frame(width: 1040, height: 585), to: dir + "/break.png")
+        // ホームページの動画の休憩場面を差し替えるための連番（画面を使わずに描く）
+        func frame(_ name: String, skip: Bool) {
+            // 収録と同じく、2560×1080 の画面いっぱいに描いてから収録範囲を切り出す（ffmpeg 側）
+            save(BreakOverlayView(engine: engine, onCollapse: {}, skipReady: skip).frame(width: 2560, height: 1080), to: dir + "/seq_\(name).png", scale: 1)
+        }
+        frame("a0", skip: false)
+        for i in 1...3 { engine.demoAdvanceCountdown(1); frame("a\(i)", skip: false) }
+        engine.shortenFiveMinutes()
+        frame("b0", skip: true)
+        for i in 1...2 { engine.demoAdvanceCountdown(1); frame("b\(i)", skip: true) }
         engine.reset()
         Settings.shared.mode = .pomodoro
         engine.settingsChanged()
@@ -44,9 +54,9 @@ enum DemoRender {
         exit(0)
     }
 
-    private static func save<V: View>(_ view: V, to path: String) {
+    private static func save<V: View>(_ view: V, to path: String, scale: CGFloat = 2) {
         let r = ImageRenderer(content: view)
-        r.scale = 2
+        r.scale = scale
         if let img = r.nsImage, let tiff = img.tiffRepresentation,
            let rep = NSBitmapImageRep(data: tiff), let png = rep.representation(using: .png, properties: [:]) {
             try? png.write(to: URL(fileURLWithPath: path))
