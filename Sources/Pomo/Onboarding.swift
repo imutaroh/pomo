@@ -2,8 +2,10 @@ import AppKit
 import Combine
 import SwiftUI
 
-/// はじめのガイド（#86）。説明文を読ませず、本物のキーを押して覚えてもらう。
-/// 1枚に1つ、大きなキーキャップと一語だけ。正しく押すとキーが空色に灯り、次へ進む。
+/// はじめのガイド（#86）。説明文を読ませず、実際に押して覚えてもらう。
+/// 1枚に1つ、パネルと同じ形の大きなボタンと一語だけ。ボタンを押しても、キーを押しても進む。
+/// ショートカットは必要な人だけが使えばよいので主役にせず、ボタンの下に「キーでも」と小さく添えるだけにする
+/// （押してみた人が、ついでにキーもあると気づける程度）。
 /// 練習中のホットキーはタイマーもパネルも動かさない（HotKeyStatus.onboarding）。
 /// Space はホットキーではなくこの窓のキー入力で拾う
 struct OnboardingView: View {
@@ -18,12 +20,12 @@ struct OnboardingView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private enum Step {
-        case action(ShortcutAction, String)
-        case space(String)
+        case action(ShortcutAction, symbol: String, String)
+        case space(symbol: String, String)
         case done
 
         func accepts(_ action: ShortcutAction) -> Bool {
-            if case let .action(expected, _) = self { return expected == action }
+            if case let .action(expected, _, _) = self { return expected == action }
             return false
         }
 
@@ -35,10 +37,9 @@ struct OnboardingView: View {
 
     private var steps: [Step] {
         [
-            .action(.toggle, "始める"),
-            .action(.takeBreak, "休む"),
-            .action(.panel, "隠す・出す"),
-            .space("大きく・小さく"),
+            .action(.toggle, symbol: "play.fill", "始める"),
+            .action(.takeBreak, symbol: "cup.and.saucer.fill", "休む"),
+            .space(symbol: "macwindow", "大きくする"),
             .done,
         ]
     }
@@ -92,12 +93,10 @@ struct OnboardingView: View {
     @ViewBuilder
     private var card: some View {
         switch steps[step] {
-        case let .action(action, label):
-            let combo = settings.combo(for: action)
-            keyCard(combo.display, label,
-                    hint: combo == action.defaultCombo ? .words(action.mnemonic) : nil)
-        case let .space(label):
-            keyCard("Space", label, hint: nil)
+        case let .action(action, symbol, label):
+            actionCard(symbol: symbol, label: label, keys: settings.combo(for: action).display)
+        case let .space(symbol, label):
+            actionCard(symbol: symbol, label: label, keys: "Space")
         case .done:
             VStack(spacing: 22) {
                 Image(systemName: "checkmark.circle.fill")
@@ -117,52 +116,32 @@ struct OnboardingView: View {
         }
     }
 
-    private enum Hint {
-        /// 頭文字を空色にした英単語（P → Play / Pause）
-        case words([String])
-    }
-
-    private func keyCard(_ keys: String, _ label: String, hint: Hint?) -> some View {
-        VStack(spacing: 24) {
-            KeyCaps(keys: keys, scale: 2.6, lit: lit)
-                .scaleEffect(lit && !reduceMotion ? 1.06 : 1)
-                .animation(.spring(response: 0.25, dampingFraction: 0.6), value: lit)
-            switch hint {
-            case let .words(words):
-                mnemonicText(words)
-            case nil:
-                EmptyView()
+    /// パネルの主ボタンと同じ黒い丸。押すと空色に灯る。キーは下に小さく、薄く
+    private func actionCard(symbol: String, label: String, keys: String) -> some View {
+        VStack(spacing: 18) {
+            Button(action: advance) {
+                Image(systemName: symbol)
+                    .font(.system(size: 30, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 96, height: 96)
+                    .background(Circle().fill(lit ? Tokens.kohaku : Tokens.sumi))
+                    .scaleEffect(lit && !reduceMotion ? 1.06 : 1)
+                    .animation(.spring(response: 0.25, dampingFraction: 0.6), value: lit)
             }
+            .buttonStyle(PressableButtonStyle())
+            .accessibilityLabel(label)
             Text(label)
                 .pomoFont(22, weight: .heavy)
                 .foregroundStyle(Tokens.sumi)
-            Image(systemName: "checkmark")
-                .font(.system(size: 16, weight: .bold))
-                .foregroundStyle(Tokens.kohakuDeep)
-                .opacity(lit ? 1 : 0)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(keys) で\(label)")
-    }
-
-    /// "Play / Pause" の頭文字だけ空色・太字にする
-    private func mnemonicText(_ words: [String]) -> some View {
-        var result = AttributedString()
-        for (i, word) in words.enumerated() {
-            if i > 0 {
-                var sep = AttributedString(" / ")
-                sep.foregroundColor = Tokens.sumiTertiary
-                result += sep
+            HStack(spacing: 6) {
+                KeyCaps(keys: keys, lit: lit)
+                Text("でも")
+                    .pomoFont(12, weight: .bold)
+                    .foregroundStyle(Tokens.sumiTertiary)
             }
-            var head = AttributedString(String(word.prefix(1)))
-            head.foregroundColor = Tokens.kohakuDeep
-            head.font = .system(size: 17, weight: .heavy, design: .rounded)
-            var rest = AttributedString(String(word.dropFirst()))
-            rest.foregroundColor = Tokens.sumiSecondary
-            rest.font = .system(size: 17, weight: .semibold, design: .rounded)
-            result += head + rest
+            .opacity(0.8)
+            .accessibilityLabel("\(keys) でも\(label)")
         }
-        return Text(result)
     }
 
     private func advance() {

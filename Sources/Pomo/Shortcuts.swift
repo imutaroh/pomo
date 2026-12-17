@@ -81,15 +81,6 @@ enum ShortcutAction: String, CaseIterable, Identifiable {
         }
     }
 
-    /// 既定のキーの覚え方（#86）。頭文字を空色にして見せる。組み合わせを変えた人には出さない
-    var mnemonic: [String] {
-        switch self {
-        case .toggle: return ["Play", "Pause"]
-        case .takeBreak: return ["Break"]
-        case .panel: return ["Timer"]
-        }
-    }
-
     var defaultCombo: KeyCombo {
         let mods = UInt32(controlKey | optionKey)
         switch self {
