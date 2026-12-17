@@ -246,6 +246,15 @@ final class TimerEngine: ObservableObject {
         refresh()
     }
 
+    #if DEBUG
+    /// ホームページ用の収録（DemoMode）で、作業を途中から始めたように見せる
+    func demoBackdate(_ seconds: TimeInterval) {
+        segmentStart = segmentStart?.addingTimeInterval(-seconds)
+        lastTick = Date()
+        refresh()
+    }
+    #endif
+
     /// 縮められるか（残りが1分を超えているか）。ボタンの出し分け用
     var canShortenBreak: Bool {
         guard phase == .breakTime else { return false }

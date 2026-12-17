@@ -24,6 +24,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
         NSApp.mainMenu = AppMenu.build(actions: menuActions)
         breakOverlay = BreakOverlayController(engine: engine)
+        #if DEBUG
+        // ホームページ用の収録。メニューバー・ホットキー・アップデート確認・初回処理はすべて飛ばす
+        if DemoMode.isOn {
+            DemoMode.run(engine: engine, panel: panelController, main: mainWindow, overlay: breakOverlay)
+            return
+        }
+        #endif
         menuBar = MenuBarController(engine: engine, panelController: panelController, mainWindow: mainWindow, breakOverlay: breakOverlay)
         hotKeys = HotKeyManager(engine: engine, panelController: panelController)
         _ = UpdaterManager.shared // Sparkle 起動（自動チェック開始）

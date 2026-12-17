@@ -113,6 +113,12 @@ struct PanelView: View {
                     armed = false
                 }
             }
+            #if DEBUG
+            .onReceive(DemoState.shared.$hover.dropFirst()) { h in
+                hovering = h
+                armed = h
+            }
+            #endif
             // ボタンが押せる間だけ Space を拾う（Paco の「Space で拡大」#86。離れたら必ず外す）
             .onChange(of: armed) { _, isArmed in HotKeyManager.shared?.setPanelArmed(isArmed) }
             .onContinuousHover { phase in
