@@ -26,7 +26,7 @@ fi
 SIGNATURE=$("$SIGN_UPDATE" build/Quiet.dmg)
 echo "signature: $SIGNATURE"
 
-DMG_URL="https://github.com/imutaroh/pomo/releases/download/v$VERSION/Quiet.dmg"
+DMG_URL="https://github.com/imutaroh/quiet/releases/download/v$VERSION/Quiet.dmg"
 PUBDATE=$(LC_ALL=en_US.UTF-8 date -u "+%a, %d %b %Y %H:%M:%S +0000")
 
 cat > build/appcast.xml <<XML
@@ -48,5 +48,5 @@ XML
 
 gh release create "v$VERSION" build/Quiet.dmg build/appcast.xml \
   --title "Quiet v$VERSION" --notes "$NOTES"
-echo "公開完了: https://github.com/imutaroh/pomo/releases/tag/v$VERSION"
-echo "appcast: https://github.com/imutaroh/pomo/releases/latest/download/appcast.xml"
+echo "公開完了: https://github.com/imutaroh/quiet/releases/tag/v$VERSION"
+echo "appcast: https://github.com/imutaroh/quiet/releases/latest/download/appcast.xml"

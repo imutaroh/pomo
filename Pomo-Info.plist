@@ -27,7 +27,7 @@
 	<key>LSUIElement</key>
 	<false/>
 	<key>SUFeedURL</key>
-	<string>https://github.com/imutaroh/pomo/releases/latest/download/appcast.xml</string>
+	<string>https://github.com/imutaroh/quiet/releases/latest/download/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>FE6etgDoS8qT6QYeYnbLzSu0EcGcwLrYvzGEULb24OE=</string>
 	<key>SUEnableAutomaticChecks</key>

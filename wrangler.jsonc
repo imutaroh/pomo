@@ -2,7 +2,7 @@
 // Worker のスクリプトは置かない（静的ファイルへのリクエストは無料・無制限で、Workers の無料枠も消費しない）。
 // デプロイは Workers Builds（Cloudflare の GitHub 連携）が main への push で行う。
 // name はダッシュボードの Worker 名と一致させること（違うとビルドが失敗する）。
-// 旧 URL https://imutaroh.github.io/pomo/ は GitHub Pages が同じ docs/ を配り続ける（二重配信）。
+// GitHub Pages（https://imutaroh.github.io/quiet/）も同じ docs/ を配る（二重配信）。リポジトリを quiet に改名した 2026-12-17 から、旧 URL の /pomo/ は 404。
 {
   "name": "quiet-lp",
   "compatibility_date": "2026-10-03",

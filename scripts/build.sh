@@ -35,7 +35,7 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <key>NSHighResolutionCapable</key><true/>
     <!-- Sparkle 自動アップデート（無料構成: EdDSA + GitHub Releases） -->
-    <key>SUFeedURL</key><string>https://github.com/imutaroh/pomo/releases/latest/download/appcast.xml</string>
+    <key>SUFeedURL</key><string>https://github.com/imutaroh/quiet/releases/latest/download/appcast.xml</string>
     <key>SUPublicEDKey</key><string>FE6etgDoS8qT6QYeYnbLzSu0EcGcwLrYvzGEULb24OE=</string>
     <key>SUEnableAutomaticChecks</key><true/>
     <!-- メニューバー常駐・Dock 常時表示（コードの setActivationPolicy(.regular) と対応。旧 .accessory から方針転換） -->

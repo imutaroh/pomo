@@ -18,22 +18,22 @@ macOS 14 以降・Apple Silicon（M1 以降）。いまはソースから入れ�
 **AI に頼む** — Claude Code などのコーディング AI に、こう伝えます。
 
 ```
-https://github.com/imutaroh/pomo の Quiet を、この Mac に入れて起動して
+https://github.com/imutaroh/quiet の Quiet を、この Mac に入れて起動して
 ```
 
 **自分で入れる** — Xcode Command Line Tools（無料。`xcode-select --install`）が必要です。
 
 ```sh
-git clone https://github.com/imutaroh/pomo.git
+git clone https://github.com/imutaroh/quiet.git
 cd pomo
 ./scripts/install.sh
 ```
 
 ビルドして `/Applications/Quiet.app` に置き、起動します（ad-hoc 署名。手元でビルドするので、Gatekeeper の確認は出ません）。新しい版にするときは、`git pull` してから同じ `./scripts/install.sh` をもう一度実行します。
 
-Quiet は Dock とメニューバーに常駐します。リポジトリ名と bundle identifier は `pomo` のままです。
+Quiet は Dock とメニューバーに常駐します。bundle identifier だけは `com.imutaakihiro.pomo` のままです（旧名 Pomo からの設定を引き継ぐため）。
 
-> [Releases](https://github.com/imutaroh/pomo/releases) にある .dmg と、1行インストーラ（`docs/install.sh`）が入れるのは、古い版（v0.9.3、旧名 Pomo）です。いまの Quiet は上の手順で入れてください。
+> [Releases](https://github.com/imutaroh/quiet/releases) にある .dmg と、1行インストーラ（`docs/install.sh`）が入れるのは、古い版（v0.9.3、旧名 Pomo）です。いまの Quiet は上の手順で入れてください。
 
 ## Use
 

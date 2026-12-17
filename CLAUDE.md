@@ -1,11 +1,11 @@
 # Quiet — フローティング・フロータイマー（macOS native）
 
-**表示名も成果物名も Quiet、bundle id とリポジトリは pomo のまま**（2026-08-21 に Pomo → Quiet。
+**表示名も成果物名もリポジトリも Quiet、bundle id だけ pomo のまま**（2026-08-21 に Pomo → Quiet。リポジトリは 2026-12-17 に imutaroh/pomo → imutaroh/quiet。GitHub が旧 URL を転送する。手元のディレクトリ名は pomo のまま。
 同日 #57 / #59 で一度 Fika を名乗ったが、リリースを経ずに #63 で Quiet に確定した。世に出ている
 v0.9.3 は Pomo なので、ユーザーから見た改名は1回だけ。「Fika」は履歴の中にしか存在しない）。
 UI 文言・`CFBundleName` / `CFBundleDisplayName`・`PRODUCT_NAME`・成果物（`build/Quiet.app` /
 `Quiet.dmg`）・実行ファイル名が Quiet。一方 **bundle identifier（`com.imutaakihiro.pomo`）・
-`SUFeedURL`・リポジトリ名・Swift ターゲット名（`Sources/Pomo`）は Pomo のまま変えない**。
+Swift ターゲット名（`Sources/Pomo`）は Pomo のまま変えない**。`SUFeedURL` は imutaroh/quiet に替えた（v0.9.3 が見にいく旧 URL は GitHub が転送する。2026-12-17 に 200 を確認）。
 
 成果物名を変えても Sparkle の自動アップデートが壊れないのは、Sparkle が更新アーカイブ内の
 アプリを **①旧バンドルのファイル名 → ②`CFBundleName`.app → ③bundle identifier 一致** の順で
@@ -43,7 +43,7 @@ GUI 挙動（フルスクリーン追従・透明化・ウィンドウのレス�
      Workers Builds が止まったとき（2026-10-03 の初回は Cloudflare 側の障害で進まなかった）は、
      **main と同じ中身のきれいな作業ツリー**から `npx wrangler deploy` で手動デプロイできる
      （未コミットの変更がある作業ツリーから上げると、レビュー前の内容が本番に出る）
-   - **imutaroh.github.io/pomo**（旧 URL）：GitHub Pages。出回った旧コマンドのために止めない。
+   - **imutaroh.github.io/quiet**：GitHub Pages。リポジトリの改名（2026-12-17）で、旧 URL の imutaroh.github.io/pomo は 404 になった（利用者がほぼいないので、いむたろの判断で許容）。
      GitHub Pages には 301 を設定できないので、200 のまま同じ中身を返し続ける。カスタムドメインは設定しない
 2. **アプリ本番** — `scripts/release.sh` による GitHub Release + appcast 更新。
    **2026-12-17 から、配布はいったんソースだけ**（いむたろの判断。利用者がほぼいないため）。リリースは止めていて、
