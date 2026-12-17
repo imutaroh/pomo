@@ -13,16 +13,15 @@
 
 ## Install
 
-macOS 14 以降・Apple Silicon（M1 以降）。ターミナルで1行：
+macOS 14 以降・Apple Silicon（M1 以降）。いまはソースから入れる形だけで配っています（2026-12-17〜）。
 
-```sh
-curl -fsSL https://quiet.imutaro.com/install.sh | bash
+**AI に頼む** — Claude Code などのコーディング AI に、こう伝えます。
+
+```
+https://github.com/imutaroh/pomo の Quiet を、この Mac に入れて起動して
 ```
 
-最新リリースの .dmg を取得し、サイズと SHA-256（GitHub から取得できた場合）、アプリの識別子・対応 CPU・対応 OS・コード署名の整合を確かめてから `/Applications` に置いて起動します（sudo なし。すでに入っていればその場所で更新）。確かめているのは破損や途中切れまでで、配布元の真正性は保証しません（ad-hoc 署名・未公証のため、GitHub のリリースを信頼する前提です）。中身は [`docs/install.sh`](docs/install.sh)。
-.dmg は [Releases](https://github.com/imutaroh/pomo/releases/latest) にも置いてあります（未公証のため、ブラウザで落とすと初回に Gatekeeper の確認が出ます。macOS 15 以降はシステム設定 → プライバシーとセキュリティ →「このまま開く」）。
-
-ソースからビルドする場合は Xcode Command Line Tools が必要です。
+**自分で入れる** — Xcode Command Line Tools（無料。`xcode-select --install`）が必要です。
 
 ```sh
 git clone https://github.com/imutaroh/pomo.git
@@ -30,8 +29,11 @@ cd pomo
 ./scripts/install.sh
 ```
 
-Quiet はDockとメニューバーに常駐します。リポジトリ名と bundle identifier だけは、既存ユーザーの
-自動アップデートを維持するため `pomo` のままです。
+ビルドして `/Applications/Quiet.app` に置き、起動します（ad-hoc 署名。手元でビルドするので、Gatekeeper の確認は出ません）。新しい版にするときは、`git pull` してから同じ `./scripts/install.sh` をもう一度実行します。
+
+Quiet は Dock とメニューバーに常駐します。リポジトリ名と bundle identifier は `pomo` のままです。
+
+> [Releases](https://github.com/imutaroh/pomo/releases) にある .dmg と、1行インストーラ（`docs/install.sh`）が入れるのは、古い版（v0.9.3、旧名 Pomo）です。いまの Quiet は上の手順で入れてください。
 
 ## Use
 
