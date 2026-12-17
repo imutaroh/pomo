@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使い方 — Quiet</title>
+<meta name="description" content="Quiet の4つのモード、休憩、パネル、キーボード操作の早見表。">
+<link rel="canonical" href="https://quiet.imutaro.com/guide.html">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#fcfeff">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="site.css">
+<style>
+/* 使い方。トークンと見出し・ヘッダー・フッターは site.css（トップと共通） */
+.doc { max-width: calc(760px + var(--gutter) * 2); }
+.page-title { padding: 64px 0 20px; }
+.page-title h1 { font-size: clamp(2.2rem, 6vw, 3.2rem); line-height: 1.2; margin-top: 12px; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 24px; }
+.toc a { padding: 6px 14px; border-radius: 999px; background: var(--gray); color: var(--btn); font-size: 14px; font-weight: 700; text-decoration: none; }
+.toc a:hover { background: #e4e9ec; color: var(--ink); }
+.sec { margin-top: 28px; padding: 28px; border-radius: var(--r-card); background: var(--sky); }
+.sec h2 { font-size: 1.45rem; line-height: 1.4; margin-bottom: 20px; }
+.num { font-family: var(--round); font-size: 14px; color: var(--accent-ink); margin-right: 10px; }
+dl { margin: 0; display: grid; grid-template-columns: 9em 1fr; gap: 14px 24px; }
+dt { font-weight: 800; }
+dd { margin: 0; color: var(--sub); }
+@media (max-width: 640px) { .sec { padding: 22px 18px; } dl { grid-template-columns: 1fr; gap: 2px; } dd { margin-bottom: 14px; } }
+.keys { width: 100%; border-collapse: collapse; font-size: 15px; }
+.keys th, .keys td { text-align: left; padding: 12px 0; border-bottom: 1px solid rgba(0,111,174,.12); vertical-align: top; }
+.keys th { font-weight: 800; color: var(--sub); font-size: 12px; }
+.keys td:first-child { width: 10em; white-space: nowrap; }
+.keys tr:last-child td { border-bottom: 0; }
+.keys b { color: var(--accent-ink); font-weight: 900; }
+.note { margin-top: 14px; color: var(--sub); font-size: 15px; }
+.note + .note { margin-top: 8px; }
+.sec p { color: var(--sub); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">本文へ</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="./" aria-label="Quiet トップ"><img src="icon.png" alt="" width="28" height="28">Quiet</a>
+    <nav class="head-nav" aria-label="サイト内">
+      <a href="./">トップ</a>
+      <a href="./guide.html" aria-current="page">使い方</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap doc">
+  <div class="page-title">
+    <p class="eyebrow"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1l1.6 4.4L14 7l-4.4 1.6L8 13l-1.6-4.4L2 7l4.4-1.6z"/></svg>guide</p>
+    <h1>使い方</h1>
+  </div>
+  <nav class="toc" aria-label="目次">
+    <a href="#modes">モード</a>
+    <a href="#break">休憩</a>
+    <a href="#panel">パネル</a>
+    <a href="#keys">キーボード</a>
+    <a href="#setup">macOS 側の準備</a>
+    <a href="#data">保存するもの</a>
+  </nav>
+
+  <section class="sec" id="modes" aria-labelledby="modes-title">
+    <h2 id="modes-title"><span class="num" aria-hidden="true">01.</span>4つのモード</h2>
+    <dl>
+      <dt>フロー</dt>
+      <dd>止めるまで、今回の経過時間を数えます。止めたとき、働いた時間に応じた休憩が貯まっています。</dd>
+      <dt>ポモドーロ</dt>
+      <dd>決めた長さで集中と休憩を切り替えます。残り時間と、今回の経過時間を並べて表示します。</dd>
+      <dt>タイマー</dt>
+      <dd>好きな分数を数えるだけのカウントダウンです。</dd>
+      <dt>時計</dt>
+      <dd>現在時刻だけを表示します。開始や記録はありません。</dd>
+    </dl>
+  </section>
+
+  <section class="sec" id="break" aria-labelledby="break-title">
+    <h2 id="break-title"><span class="num" aria-hidden="true">02.</span>休憩</h2>
+    <dl>
+      <dt>休憩の長さ</dt>
+      <dd>フローでは、働いた時間の 1/5 が休憩になります（設定で 1/3〜1/6）。45分働けば9分です。</dd>
+      <dt>フローの上限</dt>
+      <dd>決めた時間に届くと、音と通知で知らせます。止めはしません。</dd>
+      <dt>ポモドーロの予告</dt>
+      <dd>集中の終わる1分前に「まもなく休憩　あと5分」が出ます。押すと、集中が5分延びます。</dd>
+      <dt>休憩画面</dt>
+      <dd>休憩は画面いっぱいに広がります。<kbd>−5分</kbd><kbd>+5分</kbd> で長さを直し、「小さく」でこの休憩だけパネルに戻せます。「スキップ」は、うっかり押さないよう3秒たってから押せます。</dd>
+      <dt>休憩中の入力</dt>
+      <dd>休憩画面はクリックを遮りますが、キーボードは奪いません。打ちかけの文字が、よそへ飛ぶことはありません。終わったら、音と通知で知らせます。</dd>
+      <dt>会議中</dt>
+      <dd>マイクを使っている間は、休憩画面を出しません。通話が終わると出ます。</dd>
+    </dl>
+  </section>
+
+  <section class="sec" id="panel" aria-labelledby="panel-title">
+    <h2 id="panel-title"><span class="num" aria-hidden="true">03.</span>パネル</h2>
+    <dl>
+      <dt>浮かぶ場所</dt>
+      <dd>すべてのデスクトップと、フルスクリーンのアプリの上にも浮かびます。入力欄を持たないので、キーボードはいまの作業のままです。</dd>
+      <dt>置き場所</dt>
+      <dd>パネルはつかんで、好きな場所へ動かせます。場所は次に開いたときも同じです。</dd>
+      <dt>メニューバー</dt>
+      <dd>計測中は、メニューバーにも同じ時間が出ます。パネルを <kbd>⌃⌥T</kbd> でしまっても、時間はそこで見られます。</dd>
+      <dt>透け方</dt>
+      <dd>計測中は透けて、背景に馴染みます（設定で 15〜100%）。カーソルを乗せると、元の濃さに戻ります。</dd>
+      <dt>ボタン</dt>
+      <dd>カーソルを乗せて少し待つと押せるようになります。通りすがりのクリックで止まらないためです。</dd>
+      <dt>大きくする</dt>
+      <dd>パネルに乗せたまま <kbd>Space</kbd> でウィンドウが開き、タイマー画面で <kbd>Space</kbd> を押すとパネルに戻ります。</dd>
+    </dl>
+  </section>
+
+  <section class="sec" id="keys" aria-labelledby="keys-title">
+    <h2 id="keys-title"><span class="num" aria-hidden="true">04.</span>キーボード</h2>
+    <table class="keys">
+      <thead><tr><th scope="col">キー</th><th scope="col">できること</th></tr></thead>
+      <tbody>
+        <tr><td><kbd>⌃</kbd><kbd>⌥</kbd><kbd>P</kbd></td><td>開始 / 一時停止（どのアプリにいても）。<b>P</b>lay / <b>P</b>ause の P</td></tr>
+        <tr><td><kbd>⌃</kbd><kbd>⌥</kbd><kbd>B</kbd></td><td>作業を終えて休憩へ。待機中なら、貯めた休憩を受け取る。<b>B</b>reak の B</td></tr>
+        <tr><td><kbd>⌃</kbd><kbd>⌥</kbd><kbd>T</kbd></td><td>パネルを表示 / 隠す。<b>T</b>imer の T</td></tr>
+        <tr><td><kbd>Space</kbd></td><td>パネル ⇄ ウィンドウ</td></tr>
+        <tr><td><kbd>⌘</kbd><kbd>1</kbd> <kbd>⌘</kbd><kbd>2</kbd></td><td>タイマー / 設定</td></tr>
+        <tr><td><kbd>⌘</kbd><kbd>W</kbd></td><td>ウィンドウを閉じる（パネルも出さずにしまう）</td></tr>
+      </tbody>
+    </table>
+    <p class="note">ウィンドウのボタンに少し乗せると、同じことができるキーが横に出ます。</p>
+    <p class="note">上の3つは、設定の「ショートカット」で組み合わせを押し直して変えられます。<kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd> のどれかを含めてください。コピーや終了など、Mac の基本操作と重なる組み合わせは使えません。</p>
+    <p class="note">他のアプリが同じ組み合わせを使っていると、その行に「効いていません」と出ます。別の組み合わせにしてください。</p>
+    <p class="note"><kbd>⌃</kbd><kbd>⌥</kbd> はどのキーにも共通です。あとの1文字は、英語の頭文字で覚えられます。</p>
+    <p class="note">はじめのガイドは、設定の「ショートカット」→「もう一度」で見直せます。</p>
+  </section>
+
+  <section class="sec" id="setup" aria-labelledby="setup-title">
+    <h2 id="setup-title"><span class="num" aria-hidden="true">05.</span>macOS 側の準備</h2>
+    <dl>
+      <dt>通知</dt>
+      <dd>休憩の始まりと終わりを、別のデスクトップやフルスクリーンにいても知らせます。最初の作業が終わる直前に、許可を一度だけ聞きます。断った場合は、システム設定 → 通知 → Quiet で変えられます。</dd>
+      <dt>ログイン時に起動</dt>
+      <dd>最初から有効です。Mac を開いたらパネルがそこにいます。止めたいときは、Quiet の設定でオフにしてください。</dd>
+      <dt>ほかは不要</dt>
+      <dd>ショートカットも、会議中かどうかの判定も、許可なしで動きます。</dd>
+    </dl>
+  </section>
+
+  <section class="sec" id="data" aria-labelledby="data-title">
+    <h2 id="data-title"><span class="num" aria-hidden="true">06.</span>保存するもの</h2>
+    <p>保存するのは設定だけです。計測した時間は Mac のメモリにだけ置き、アプリを終えると消えます。アカウントも、利用データの送信もありません。通信は、アップデートの確認とダウンロードだけです。</p>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <a class="logo" href="./"><img src="icon.png" alt="" width="28" height="28">Quiet</a>
+    <nav aria-label="リンク">
+      <a href="https://github.com/imutaroh/quiet">GitHub</a>
+      <a href="https://imutaro.com">作者 imutaro</a>
+    </nav>
+    <small>MIT License · free &amp; open source</small>
+  </div>
+</footer>
+</body>
+</html>
