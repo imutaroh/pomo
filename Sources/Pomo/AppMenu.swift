@@ -19,15 +19,13 @@ final class AppMenuActions: NSObject {
 
     @objc func openDashboardTapped() { openPage(.dashboard) }
     @objc func openSettingsPageTapped() { openPage(.settings) }
-    @objc func openPhilosophyTapped() { openPage(.philosophy) }
-    @objc func openMechanismTapped() { openPage(.mechanism) }
 
     /// Info.plist の CFBundleName/Version/Copyright は標準Aboutパネルが自動で拾うため、
     /// ここでは一言添えるだけ（罪悪感ゼロ・ローカル完結の哲学を伝える最小限のクレジット）
     @objc func aboutTapped() {
         NSApp.orderFrontStandardAboutPanel(options: [
             .credits: NSAttributedString(
-                string: "集中して、ちゃんと休む。\nローカル完結・アカウントなしのポモドーロタイマー。",
+                string: "集中して、ちゃんと休む。\nローカル完結・アカウントなしのフロータイマー。",
                 attributes: [
                     .font: NSFont.systemFont(ofSize: 11),
                     .foregroundColor: NSColor.secondaryLabelColor,
@@ -66,15 +64,13 @@ enum AppMenu {
         return item
     }
 
-    /// 母艦4ページへのキーボード移動（Cmd+1〜4）。母艦が閉じていても開いて遷移する
+    /// 母艦2ページへのキーボード移動（Cmd+1〜2）。母艦が閉じていても開いて遷移する
     private static func viewMenuItem(actions: AppMenuActions) -> NSMenuItem {
         let item = NSMenuItem()
         let menu = NSMenu(title: "表示")
         let pages: [(String, Selector, String)] = [
             ("ダッシュボード", #selector(AppMenuActions.openDashboardTapped), "1"),
             ("設定", #selector(AppMenuActions.openSettingsPageTapped), "2"),
-            ("願い", #selector(AppMenuActions.openPhilosophyTapped), "3"),
-            ("フロータイマーとは", #selector(AppMenuActions.openMechanismTapped), "4"),
         ]
         for (title, action, key) in pages {
             let i = NSMenuItem(title: title, action: action, keyEquivalent: key)

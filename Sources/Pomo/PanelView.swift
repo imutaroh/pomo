@@ -62,13 +62,12 @@ struct PanelView: View {
         if engine.phase == .breakTime, let worked = engine.lastWorkString {
             return "今回の集中 \(worked)"
         }
-        // フロー中にスリープを跨いだら、除いた時間を見せる（黙って数字を操作しない #69）
-        return engine.sleepExcludedLabel
+        return nil
     }
 
     var body: some View {
         glassCard
-            // 終了の合図: 琥珀のグロー（M5）
+            // 終了の合図: 空色のグロー（M5）
             .overlay {
                 if engine.justFinished {
                     RoundedRectangle(cornerRadius: Tokens.cornerRadius)
@@ -88,7 +87,7 @@ struct PanelView: View {
                     }
                     .buttonStyle(.plain)
                     .onHover { expandHovered = $0 }
-                    .help("ダッシュボードを開く（パネルはしまわれる）")
+                    .help("ダッシュボードを開く（乗せたまま Space でも）")
                     .accessibilityLabel("ダッシュボードを開く")
                     .allowsHitTesting(armed)
                     .padding(10)
@@ -113,10 +112,21 @@ struct PanelView: View {
                     armed = false
                 }
             }
+            #if DEBUG
+            .onReceive(DemoState.shared.$hover.dropFirst()) { h in
+                hovering = h
+                armed = h
+            }
+            #endif
+            // ボタンが押せる間だけ Space を拾う（Paco の「Space で拡大」#86。離れたら必ず外す）
+            .onChange(of: armed) { _, isArmed in HotKeyManager.shared?.setPanelArmed(isArmed) }
+            .onContinuousHover { phase in
+                if case .active = phase { HotKeyManager.shared?.panelMouseMoved() }
+            }
             // 右クリック: パネル自身から完結できる最小限の導線（テキスト入力なし原則は維持）
             .contextMenu {
                 Button("ダッシュボードを開く") { expand?() }
-                Button("パネルを隠す（⌃⌥T で再表示）") { hidePanel?() }
+                Button("パネルを隠す（\(settings.combo(for: .panel).display) で再表示）") { hidePanel?() }
             }
             .padding(12) // グローのハローが描ける余白（ウィンドウは 220、ガラスは 196）
     }
@@ -173,8 +183,8 @@ struct PanelView: View {
                 Spacer()
 
                 Text(phaseLabel)
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(Tokens.sumi.opacity(0.5)) // サブテキストは墨50%（§6 の原則）
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(Tokens.sumiSecondary)
                     .opacity(hovering || engine.phase == .idle || engine.isPaused || engine.justFinished ? 1 : 0)
 
                 // 巨大な丸ゴシック数字（P0-1: ウィンドウ幅の約6割）
@@ -183,18 +193,16 @@ struct PanelView: View {
                     // ただし時計モードは常に8桁（HH:MM:SS）で 54pt×縮小0.7 でも 170pt に入らず
                     // 末尾が「…」に切られるため、母艦と同じ流儀でモード分岐だけ一段小さくする
                     // （時計⇄他モードの切替は待機中しか起きないので、実行中のガクッは発生しない）
-                    .font(.system(size: engine.phase == .idle && settings.mode == .clock ? 40 : 54,
-                                  weight: .medium, design: .monospaced))
+                    .font(.pomoDigits(engine.phase == .idle && settings.mode == .clock ? 40 : 54, weight: .bold))
                     .minimumScaleFactor(0.7)
                     .lineLimit(1)
                     .frame(maxWidth: 170)
-                    .monospacedDigit()
                     .foregroundStyle(Tokens.sumi) // 白ベース化に伴い数字は墨色（2026-06-11 の方針転換）
                     .contentTransition(.numericText())
 
                 if let detailLabel {
                     Text(detailLabel)
-                        .font(.system(size: 11, weight: .medium, design: .monospaced))
+                        .font(.pomoDigits(11, weight: .bold))
                         .foregroundStyle(Tokens.kohakuDeep)
                         .contentTransition(.numericText())
                 }
@@ -207,8 +215,7 @@ struct PanelView: View {
                             Image(systemName: "cup.and.saucer.fill")
                                 .font(.system(size: 10))
                             Text("休憩 +\(engine.bankedBreakString)")
-                                .font(.system(size: 12, weight: .semibold, design: .monospaced))
-                                .monospacedDigit()
+                                .font(.pomoDigits(12, weight: .bold))
                         }
                         .foregroundStyle(Tokens.kohakuDeep)
                         .padding(.horizontal, 10)
@@ -217,8 +224,14 @@ struct PanelView: View {
                     }
                     .buttonStyle(.plain)
                     .onHover { pillHovered = $0 }
-                    .help("作業を終えて、この長さの休憩を始める")
+                    .help("作業を終えて、この長さの休憩を始める（\(settings.combo(for: .takeBreak).display)）")
                     .allowsHitTesting(armed)
+                    // スリープを跨いだ印。カプセルを中央から動かさないよう、右に重ねて置く
+                    .overlay(alignment: .trailing) { SleepMoon(engine: engine, tipShift: 16).offset(x: 20) }
+                } else if engine.phase == .work && engine.activeMode == .pomodoro && engine.isApproachingEnd {
+                    // 終わる1分前の予告。パネルに乗せなくても見え、乗せれば押せる
+                    PostponePill(engine: engine, compact: true)
+                        .allowsHitTesting(armed)
                 } else {
                     Color.clear.frame(height: 23)
                 }
@@ -249,8 +262,10 @@ struct TimerControlsView: View {
     /// 母艦のタイマーカードは独自の「モード＋時間」設定UIを持つので、タイマーの ±5分を重複表示しない
     var hideTimerAdjust = false
 
+    // 母艦（large）は HoverTip の吹き出しを出すので、システムのツールチップ（help）とは二重にしない
     var body: some View {
-        HStack(spacing: large ? 18 : 14) {
+        // 休憩中だけ4つ並ぶので、パネル（幅196）では間を詰める
+        HStack(spacing: large ? 18 : (engine.phase == .breakTime ? 8 : 14)) {
             switch engine.phase {
             case .idle:
                 if settings.mode == .clock {
@@ -262,40 +277,110 @@ struct TimerControlsView: View {
                         settings.timerMinutes = max(5, settings.timerMinutes - 5)
                         engine.settingsChanged()
                     }
-                    .help("5分減らす")
+                    .help(large ? "" : "5分減らす")
                 }
-                CircleButton(symbol: "play.fill", prominent: true, large: large, accessibilityLabel: settings.mode == .timer ? "タイマーを開始" : "作業を開始") { engine.startWork() }
-                    .help(settings.mode == .timer ? "タイマーを開始（⌃⌥P）" : "作業を開始（⌃⌥P）")
+                CircleButton(symbol: "play.fill", prominent: true, large: large, accessibilityLabel: settings.mode == .timer ? "タイマーを開始" : "作業を開始", keys: settings.combo(for: .toggle).display) { engine.startWork() }
+                    .help(large ? "" : (settings.mode == .timer ? "タイマーを開始" : "作業を開始") + "（\(settings.combo(for: .toggle).display)）")
                 if settings.mode == .timer && !hideTimerAdjust {
                     CircleButton(symbol: "plus", large: large, accessibilityLabel: "5分増やす") {
                         settings.timerMinutes = min(120, settings.timerMinutes + 5)
                         engine.settingsChanged()
                     }
-                    .help("5分増やす")
+                    .help(large ? "" : "5分増やす")
                 } else if engine.pendingBreakDuration != nil {
-                    CircleButton(symbol: "cup.and.saucer.fill", large: large, accessibilityLabel: "貯めた休憩を開始") { engine.startBreak() }
-                        .help("貯めた休憩を開始")
+                    CircleButton(symbol: "cup.and.saucer.fill", large: large, accessibilityLabel: "貯めた休憩を開始", keys: settings.combo(for: .takeBreak).display, tipEdge: .leading) { engine.startBreak() }
+                        .help(large ? "" : "貯めた休憩を開始（\(settings.combo(for: .takeBreak).display)）")
                 }
                 }
             case .work:
                 CircleButton(symbol: "arrow.counterclockwise", large: large, accessibilityLabel: engine.activeMode == .timer ? "タイマーを止める" : "リセット") { engine.reset() }
-                    .help(engine.activeMode == .timer ? "タイマーを止める" : "リセット")
-                CircleButton(symbol: engine.isPaused ? "play.fill" : "pause.fill", prominent: true, large: large, accessibilityLabel: engine.isPaused ? "再開" : "一時停止") { engine.togglePause() }
-                    .help(engine.isPaused ? "再開（⌃⌥P）" : "一時停止（⌃⌥P）")
+                    .help(large ? "" : engine.activeMode == .timer ? "タイマーを止める" : "リセット")
+                CircleButton(symbol: engine.isPaused ? "play.fill" : "pause.fill", prominent: true, large: large, accessibilityLabel: engine.isPaused ? "再開" : "一時停止", keys: settings.combo(for: .toggle).display) { engine.togglePause() }
+                    .help(large ? "" : (engine.isPaused ? "再開" : "一時停止") + "（\(settings.combo(for: .toggle).display)）")
                 // フロー/ポモドーロだけ、作業を終えて休憩へ進める
                 if engine.activeMode == .flow || engine.activeMode == .pomodoro {
-                    CircleButton(symbol: "cup.and.saucer.fill", large: large, accessibilityLabel: "作業を終えて休憩へ") { engine.finishWork() }
-                        .help("作業を終えて休憩へ（貯めた分だけ休める）")
+                    CircleButton(symbol: "cup.and.saucer.fill", large: large, accessibilityLabel: "作業を終えて休憩へ", keys: settings.combo(for: .takeBreak).display, tipEdge: .leading) { engine.finishWork() }
+                        .help(large ? "" : "作業を終えて休憩へ（貯めた分だけ休める・\(settings.combo(for: .takeBreak).display)）")
                 }
             case .breakTime:
+                CircleButton(symbol: "gobackward.minus", large: large, accessibilityLabel: "休憩を5分縮める") { engine.shortenFiveMinutes() }
+                    .help(large ? "" : "休憩を5分縮める")
+                    .disabled(!engine.canShortenBreak)
+                    .opacity(engine.canShortenBreak ? 1 : 0.35)
                 CircleButton(symbol: "goforward.plus", large: large, accessibilityLabel: "休憩を5分延長") { engine.extendFiveMinutes() } // +5分（M4）
-                    .help("休憩を5分延長")
-                CircleButton(symbol: engine.isPaused ? "play.fill" : "pause.fill", prominent: true, large: large, accessibilityLabel: engine.isPaused ? "再開" : "一時停止") { engine.togglePause() }
-                    .help(engine.isPaused ? "再開" : "一時停止")
-                CircleButton(symbol: "forward.end.fill", large: large, accessibilityLabel: "休憩をスキップ") { engine.skipBreak() }       // スキップ（M4）
-                    .help("休憩をスキップ")
+                    .help(large ? "" : "休憩を5分延長")
+                CircleButton(symbol: engine.isPaused ? "play.fill" : "pause.fill", prominent: true, large: large, accessibilityLabel: engine.isPaused ? "再開" : "一時停止", keys: settings.combo(for: .toggle).display) { engine.togglePause() }
+                    .help(large ? "" : engine.isPaused ? "再開" : "一時停止")
+                CircleButton(symbol: "forward.end.fill", large: large, accessibilityLabel: "休憩をスキップ", tipEdge: .leading) { engine.skipBreak() }       // スキップ（M4）
+                    .help(large ? "" : "休憩をスキップ")
             }
         }
+    }
+}
+
+/// 母艦のボタンに乗せたときの吹き出し。何をするか＋（あれば）同じことができるキー
+/// フロー中にスリープを跨いだ印。休憩のカプセルの横に月だけを置き、乗せたときに除いた時間を吹き出しで見せる
+/// （黙って数字を操作しない #69。文を出し続けるのはやめた #86）
+struct SleepMoon: View {
+    @ObservedObject var engine: TimerEngine
+    /// 吹き出しの右端を月からどれだけ右へ出すか（パネルは幅が狭いので、右端ぎりぎりまで寄せる）
+    var tipShift: CGFloat = 8
+    @State private var hovered = false
+    #if DEBUG
+    /// 確認用の描き出しで、乗せた状態を描く
+    nonisolated(unsafe) static var previewTip = false
+    #endif
+
+    private var showsTip: Bool {
+        #if DEBUG
+        if Self.previewTip { return true }
+        #endif
+        return hovered
+    }
+
+    var body: some View {
+        if let label = engine.sleepExcludedLabel {
+            Image(systemName: "moon.fill")
+                .font(.system(size: 11))
+                .foregroundStyle(Tokens.sumiSecondary)
+                .frame(width: 18, height: 18)
+                .contentShape(Rectangle())
+                .onHover { hovered = $0 }
+                .overlay(alignment: .bottomTrailing) {
+                    if showsTip {
+                        HoverTip(label: label, keys: nil).fixedSize().offset(x: tipShift, y: -24)
+                    }
+                }
+                .animation(.easeOut(duration: 0.15), value: hovered)
+                .accessibilityLabel(label)
+        }
+    }
+}
+
+struct HoverTip: View {
+    let label: String
+    let keys: String?
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(label)
+                .pomoFont(12, weight: .bold)
+                .foregroundStyle(Tokens.sumi)
+            if let keys {
+                KeyCaps(keys: keys)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 7)
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(.white)
+                .shadow(color: .black.opacity(0.14), radius: 10, y: 4)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(Tokens.line, lineWidth: 1)
+        )
     }
 }
 
@@ -327,30 +412,69 @@ struct CircleButton: View {
     /// 母艦のタイマーカード用の大型スタイル。パネルはデフォルト（false）のまま挙動・見た目とも不変
     var large = false
     var accessibilityLabel: String = ""
+    /// 母艦（large）で乗せたときに上へ出す吹き出しのキー。必要な人だけが気づけばよいので、常には出さない #86
+    var keys: String? = nil
+    /// 吹き出しを出す側。縦の並び（リング・ピル）を隠さないよう横に出す。右端のボタンは窓からはみ出さないよう左に
+    var tipEdge: HorizontalEdge = .trailing
+    /// 確認用の描き出し（DemoRender）で吹き出しを出したままにする
+    var previewTip = false
     let action: () -> Void
     @State private var hovered = false
+    @State private var showTip = false
+    @State private var tipTask: Task<Void, Never>?
 
     private var diameter: CGFloat { large ? (prominent ? 56 : 44) : (prominent ? 40 : 32) }
     private var iconSize: CGFloat { large ? (prominent ? 20 : 15) : (prominent ? 15 : 12) }
 
     var body: some View {
         if large {
-            // 母艦: 黒丸の主ボタン＋白の副ボタン。ホバーで浮き、押下で沈む
+            // 母艦: 黒丸の主ボタン＋淡いグレーの副ボタン（Paco の「ダウンロード」と「すべての機能を見る」の組）。
+            // 影は主ボタンだけ。ホバーで浮き、押下で沈む
             Button(action: action) {
                 label
                     .background(
-                        Circle().fill(prominent ? AnyShapeStyle(Tokens.kohakuDeep) : AnyShapeStyle(Color.white))
+                        Circle().fill(prominent ? AnyShapeStyle(Tokens.sumi)
+                                      : AnyShapeStyle(hovered ? Tokens.line : Tokens.usugumo))
                     )
-                    .overlay(Circle().strokeBorder(Tokens.sumi.opacity(prominent ? 0 : 0.08), lineWidth: 1))
                     .shadow(
-                        color: .black.opacity(prominent ? (hovered ? 0.22 : 0.14) : (hovered ? 0.10 : 0.06)),
+                        color: .black.opacity(prominent ? (hovered ? 0.22 : 0.14) : 0),
                         radius: hovered ? 10 : 6, y: 3
                     )
                     .scaleEffect(hovered ? 1.04 : 1)
                     .animation(.easeOut(duration: 0.15), value: hovered)
             }
             .buttonStyle(PressableButtonStyle())
-            .onHover { hovered = $0 }
+            .onHover { h in
+                hovered = h
+                tipTask?.cancel()
+                if h {
+                    tipTask = Task {
+                        try? await Task.sleep(for: .milliseconds(450))
+                        guard !Task.isCancelled else { return }
+                        showTip = true
+                    }
+                } else {
+                    showTip = false
+                }
+            }
+            // 横に出しつつ、少し上へ持ち上げて隣のボタンに被せない。
+            // 吹き出しの幅は分からないので、ボタンの幅ぶんの空きと並べて押し出す
+            .overlay(alignment: tipEdge == .trailing ? .topLeading : .topTrailing) {
+                if showTip || previewTip, !accessibilityLabel.isEmpty {
+                    HStack(spacing: 0) {
+                        if tipEdge == .trailing { Color.clear.frame(width: diameter + 4) }
+                        HoverTip(label: accessibilityLabel, keys: keys)
+                        if tipEdge == .leading { Color.clear.frame(width: diameter + 4) }
+                    }
+                    .fixedSize()
+                    // 吹き出しの下端が隣の（大きい）主ボタンの上端より上に来る高さ
+                    .offset(y: prominent ? -30 : -42)
+                    .transition(.opacity)
+                    .allowsHitTesting(false)
+                }
+            }
+            .animation(.easeOut(duration: 0.15), value: showTip)
+            .zIndex(showTip || previewTip ? 1 : 0)
             .accessibilityLabel(accessibilityLabel)
         } else {
             Button(action: action) {
@@ -370,7 +494,7 @@ struct CircleButton: View {
     private var label: some View {
         Image(systemName: symbol)
             .font(.system(size: iconSize, weight: .semibold))
-            .foregroundStyle(prominent ? Tokens.washi : Tokens.sumi.opacity(0.75))
+            .foregroundStyle(prominent ? Color.white : Tokens.sumiButton)
             .frame(width: diameter, height: diameter)
             // アイコン差し替え（再生⇄一時停止）のクロスフェードは母艦のみ。パネルは従来どおり
             .contentTransition(large ? .symbolEffect(.replace) : .identity)
@@ -383,5 +507,31 @@ struct PressableButtonStyle: ButtonStyle {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+    }
+}
+
+/// ポモドーロの終わる1分前に出る「あと5分」（#86）。押すと作業が5分延びる
+struct PostponePill: View {
+    @ObservedObject var engine: TimerEngine
+    var compact = false
+    @State private var hovered = false
+
+    var body: some View {
+        Button { engine.postponeFiveMinutes() } label: {
+            HStack(spacing: 5) {
+                Text("まもなく休憩")
+                    .foregroundStyle(Tokens.sumiSecondary)
+                Text("あと5分")
+                    .foregroundStyle(Tokens.kohakuDeep)
+            }
+            .pomoFont(compact ? 11.5 : 12, weight: .bold)
+            .padding(.horizontal, compact ? 10 : 12)
+            .padding(.vertical, compact ? 4 : 6)
+            .background(Capsule().fill(Tokens.kohaku.opacity(hovered ? 0.3 : 0.16)))
+        }
+        .buttonStyle(.plain)
+        .onHover { hovered = $0 }
+        .help("作業を5分延ばす")
+        .transition(.opacity)
     }
 }

@@ -1,4 +1,5 @@
 import Foundation
+import ServiceManagement
 
 /// ログイン時に起動の LaunchAgent フォールバック（Issue #37）。
 /// ad-hoc 署名のローカルビルドでは SMAppService の登録が失敗する（既知の制約）ため、
@@ -36,5 +37,31 @@ enum LoginLaunch {
 
     static func removeAgent() {
         try? FileManager.default.removeItem(at: agentURL)
+    }
+
+    /// いまログイン時に起動する設定になっているか（正規ルートかフォールバックのどちらか）
+    static var isEnabled: Bool {
+        SMAppService.mainApp.status == .enabled || agentInstalled
+    }
+
+    /// ログイン時の起動を切り替える。設定ページとはじめのガイドで共用（#86）。
+    /// まず正規ルート（SMAppService）。ad-hoc 署名では失敗する既知の制約があるため、
+    /// 非サンドボックス環境に限り LaunchAgent フォールバックで「Macを開いたらそこにいる」を保証する。
+    /// 戻り値: 実際に有効になったか と、利用者に知らせる短い文（無ければ nil）
+    static func setEnabled(_ on: Bool) -> (enabled: Bool, note: String?) {
+        guard on else {
+            try? SMAppService.mainApp.unregister()
+            removeAgent()
+            return (false, nil)
+        }
+        try? SMAppService.mainApp.register()
+        if SMAppService.mainApp.status == .enabled {
+            removeAgent() // 二重起動経路を残さない
+            return (true, nil)
+        }
+        if !isSandboxed, (try? installAgent()) != nil {
+            return (true, "LaunchAgent 方式で設定しました（ad-hoc ビルド用の代替。次回ログインから有効）")
+        }
+        return (false, "ログイン項目を登録できませんでした（署名済みのビルドで有効になります）")
     }
 }

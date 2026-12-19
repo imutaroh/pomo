@@ -74,6 +74,8 @@ final class PanelController: NSObject, NSWindowDelegate {
     /// 排他切替用: フェードアウトして消える（orderOut の瞬断を見せない）
     func hide() {
         desiredVisible = false
+        // しまったパネルの上で Space を拾い続けないよう、一時登録を外す
+        HotKeyManager.shared?.setPanelArmed(false)
         guard panel.isVisible else { return }
         NSAnimationContext.runAnimationGroup { ctx in
             ctx.duration = 0.25

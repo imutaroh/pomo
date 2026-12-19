@@ -1,11 +1,11 @@
 # Quiet — フローティング・フロータイマー（macOS native）
 
-**表示名も成果物名も Quiet、bundle id とリポジトリは pomo のまま**（2026-08-21 に Pomo → Quiet。
+**表示名も成果物名もリポジトリも Quiet、bundle id だけ pomo のまま**（2026-08-21 に Pomo → Quiet。リポジトリは 2026-12-17 に imutaroh/pomo → imutaroh/quiet。GitHub が旧 URL を転送する。手元のディレクトリ名は pomo のまま。
 同日 #57 / #59 で一度 Fika を名乗ったが、リリースを経ずに #63 で Quiet に確定した。世に出ている
 v0.9.3 は Pomo なので、ユーザーから見た改名は1回だけ。「Fika」は履歴の中にしか存在しない）。
 UI 文言・`CFBundleName` / `CFBundleDisplayName`・`PRODUCT_NAME`・成果物（`build/Quiet.app` /
 `Quiet.dmg`）・実行ファイル名が Quiet。一方 **bundle identifier（`com.imutaakihiro.pomo`）・
-`SUFeedURL`・リポジトリ名・Swift ターゲット名（`Sources/Pomo`）は Pomo のまま変えない**。
+Swift ターゲット名（`Sources/Pomo`）は Pomo のまま変えない**。`SUFeedURL` は imutaroh/quiet に替えた（v0.9.3 が見にいく旧 URL は GitHub が転送する。2026-12-17 に 200 を確認）。
 
 成果物名を変えても Sparkle の自動アップデートが壊れないのは、Sparkle が更新アーカイブ内の
 アプリを **①旧バンドルのファイル名 → ②`CFBundleName`.app → ③bundle identifier 一致** の順で
@@ -43,9 +43,11 @@ GUI 挙動（フルスクリーン追従・透明化・ウィンドウのレス�
      Workers Builds が止まったとき（2026-10-03 の初回は Cloudflare 側の障害で進まなかった）は、
      **main と同じ中身のきれいな作業ツリー**から `npx wrangler deploy` で手動デプロイできる
      （未コミットの変更がある作業ツリーから上げると、レビュー前の内容が本番に出る）
-   - **imutaroh.github.io/pomo**（旧 URL）：GitHub Pages。出回った旧コマンドのために止めない。
+   - **imutaroh.github.io/quiet**：GitHub Pages。リポジトリの改名（2026-12-17）で、旧 URL の imutaroh.github.io/pomo は 404 になった（利用者がほぼいないので、いむたろの判断で許容）。
      GitHub Pages には 301 を設定できないので、200 のまま同じ中身を返し続ける。カスタムドメインは設定しない
 2. **アプリ本番** — `scripts/release.sh` による GitHub Release + appcast 更新。
+   **2026-12-17 から、配布はいったんソースだけ**（いむたろの判断。利用者がほぼいないため）。リリースは止めていて、
+   導入は README の「AI に頼む／`./scripts/install.sh`」。ソース配布での「公開」は main へのマージを指す。
    これは **既存ユーザー全員へ Sparkle で自動配信される取り消し不能な操作**
 
 「本番までやって」のような範囲が一意に決まらない指示を受けたときは、
@@ -70,9 +72,12 @@ LP のマージがリリース順序に縛られないようにする。
 
 - `TimerEngine.swift` — 心臓部。Date 差分ベース。フロー（今回の経過時間をカウントアップ→休憩自動算出）・ポモドーロ（残り時間＋今回の経過時間）・タイマー（任意分数カウントダウン）・時計（現在時刻のみ）の4モード。計測結果はメモリだけに保持し、永続化しない
 - `FloatingPanel.swift` — NSPanel の検証済みレシピ（nonactivating + canJoinAllSpaces + fullScreenAuxiliary）。**このフラグ構成を崩さないこと**
-- `PanelView.swift` — パネルの SwiftUI。白基調の Liquid Glass ＋墨色文字＋ティール（フィールドノートトーン。imutaro リポジトリ DESIGN.md 準拠、2026-07-30 に琥珀の和テイストから刷新）。**テキスト入力を置かない**（フォーカス奪取の罠 §8）。ボタンはホバーが 0.35 秒続いてから押せる（`armed`。通りすがりのクリックで「リセット」「休憩へ」が発火した対策 #69。`opacity(0)` はヒットテストを止めないので `allowsHitTesting` が必要）
-- `MainWindow.swift` — 母艦ウィンドウ（通常 NSWindow）。**固定 420×540 の縦長カード、サイドバーなし**。4ページの行き来はフッターリンク（設定 / 願い / 仕組み）と ⌘1〜4、戻りは各ページ右肩の「タイマーへ」。母艦が見える間はパネルをしまう。**位置はパネルと右上角を共有**（開くときはパネルの角へ、閉じる/しまうときは母艦の角をパネルへ引き継ぐ。記憶は `panelFrame` 一本で、母艦は frameAutosave を持たない）。閉じ方で意図分離: 「パネルで始める」/フォーカスモード→パネル復帰、赤バツ/⌘W→すべてしまう（復帰は ⌃⌥T・メニューバー・Dock）
-- `DashboardPage / SettingsPage / PhilosophyPage / MechanismPage.swift` — 母艦の4ページ（⌘1〜4）。`MechanismPage` はフロータイマーという手法と名前の由来（25分・記録・問いかけという「ノイズ」を消した結果が Quiet、という話）の説明ページで、本文は sans、結びだけ明朝（`PhilosophyPage` は全編明朝の「声」）。ダッシュボードはタイマーだけを主役にし、履歴・統計・メモ・検索を持たない。白カードで囲わず 190px のリングを地に直置きする（420 幅では枠が窓枠と二重に見えるため）。`CardStyle.swift` がヘアラインカード・eyebrow・SelectChip・InlineLink を提供
+- `PanelView.swift` — パネルの SwiftUI。白基調の Liquid Glass ＋墨色文字＋空色（catnose 作品 Paco・Nani!? の作法、2026-12-16 #86 にフィールドノートから刷新。値は `DesignTokens.swift`）。**テキスト入力を置かない**（フォーカス奪取の罠 §8）。ボタンはホバーが 0.35 秒続いてから押せる（`armed`。通りすがりのクリックで「リセット」「休憩へ」が発火した対策 #69。`opacity(0)` はヒットテストを止めないので `allowsHitTesting` が必要）
+- `MainWindow.swift` — 母艦ウィンドウ（通常 NSWindow）。**固定 420×540 の縦長カード、サイドバーなし**。2ページ（タイマー・設定）の行き来はフッターリンクと ⌘1〜2。フッターの「Quiet のこと ↗」はホームページ（quiet.imutaro.com）をブラウザで開く、戻りは各ページ右肩の「タイマーへ」。母艦が見える間はパネルをしまう。**位置はパネルと右上角を共有**（開くときはパネルの角へ、閉じる/しまうときは母艦の角をパネルへ引き継ぐ。記憶は `panelFrame` 一本で、母艦は frameAutosave を持たない）。閉じ方で意図分離: 「パネルで始める」/フォーカスモード→パネル復帰、赤バツ/⌘W→すべてしまう（復帰は ⌃⌥T・メニューバー・Dock）
+- `DashboardPage / SettingsPage.swift` — 母艦の2ページ（⌘1〜2）。「願い」「仕組み」ページは #86 で廃止した（アプリは道具に徹し、思想と手法の説明はホームページに置く）。ダッシュボードはタイマーだけを主役にし、履歴・統計・メモ・検索を持たない。カードで囲わず 190px のリングを地に直置きする（420 幅では枠が窓枠と二重に見えるため）。`CardStyle.swift` が淡い空色のカード・eyebrow・SelectChip・カプセル型の InlineLink・KeyCaps を提供
 - `BreakOverlay.swift` — 全画面休憩モード（全ディスプレイ、クリック遮断、キーボードは奪わない）。`MeetingGuard.swift` でマイク使用中は全画面化を見送る
+- `HotKeys.swift` / `Shortcuts.swift` — グローバルショートカット（既定 ⌃⌥P 開始/一時停止・⌃⌥B 休憩へ・⌃⌥T パネル）。組み合わせは設定で変えられる（ShortcutRecorder）。パネルに乗せている間だけ Space を一時登録して母艦を開く（カーソルが最後に動いてから 2 秒で外す。パネル自体はキーを取らないまま）。母艦のタイマー画面の Space はパネルへ戻る
+- `Onboarding.swift` — はじめのガイド。初回起動（`onboarding.keys.v1`）と設定の「もう一度」で母艦に出す。パネルと同じ黒い丸ボタンと一語だけで、ボタンでもキーでも進む。**ショートカットは必要な人向けなので主役にせず**、ボタンの下に「⌃⌥P でも」と小さく添えるだけ。練習中のホットキーは `HotKeyStatus.onboarding` で横取りしてタイマーを動かさない
+- `DemoMode.swift` — ホームページ用の画面収録を撮る自動実演（`#if DEBUG`、`POMO_DEMO=1`）。通知を使うのでアプリの形（別 bundle id）に包んで起動する
 - `MenuBarController.swift` — 常駐メニュー（操作の場）。詳細設定は母艦の設定ページに一本化（モード切替だけ作業フローの一部として例外的にメニューにも残す）
 - 設計原則: ローカル完結・アカウントなし・テレメトリなし・履歴なし。設定以外を保存せず、「今回どれだけやったか」だけを表示する。旧 `sessions.jsonl` / `sessions.db` は削除しないが、読み書きしない

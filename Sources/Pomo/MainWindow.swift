@@ -2,10 +2,11 @@ import AppKit
 import Combine
 import SwiftUI
 
-/// 母艦の3ページ。サイドバーは廃止し、フッターのリンクと ⌘1〜3 で行き来する
+/// 母艦の2ページ（タイマー・設定）。フッターのリンクと ⌘1〜2 で行き来する。
+/// 「願い」「仕組み」は #86 で廃止し、説明はホームページ（quiet.imutaro.com）に任せる
 /// （型名は AppMenu / PomoApp / MenuBarController からの参照互換のため据え置き）。
 enum SidebarItem: String, CaseIterable, Identifiable {
-    case dashboard, settings, philosophy, mechanism
+    case dashboard, settings
     var id: String { rawValue }
 
     /// ページの名前（メニューの項目名と揃える）
@@ -13,23 +14,18 @@ enum SidebarItem: String, CaseIterable, Identifiable {
         switch self {
         case .dashboard: return "タイマー"
         case .settings: return "設定"
-        case .philosophy: return "願い"
-        case .mechanism: return "フロータイマーとは"
         }
     }
 
-    /// フッターの細いリンクに出す短い名前（420 幅に3つ並ぶので、ページ名より詰める）
-    var footerLabel: String {
-        switch self {
-        case .mechanism: return "仕組み"
-        default: return title
-        }
-    }
+    /// フッターのリンクに出す名前
+    var footerLabel: String { title }
 }
 
 @MainActor
 final class MainWindowState: ObservableObject {
     @Published var selection: SidebarItem = .dashboard
+    /// はじめのガイドを出している間だけ true（ページとフッターの代わりに OnboardingView を出す）
+    @Published var onboarding = false
 }
 
 /// 母艦ウィンドウ。メニューバーに潜らずタイマー操作と設定ができる「Quiet の家」。
@@ -46,9 +42,32 @@ final class MainWindowController: NSObject, NSWindowDelegate {
     /// 「パネルに戻る」意図で閉じるときだけ true（赤バツ/⌘W との意図分離）
     private var showPanelOnClose = false
 
+    /// タイマー画面で Space を押すとパネルへ戻る（パネル上の Space で開くのと対になる #86）
+    private var spaceMonitor: Any?
+
     init(engine: TimerEngine, panelController: PanelController) {
         self.engine = engine
         self.panelController = panelController
+        super.init()
+        spaceMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard let self else { return event }
+            return self.handleSpace(event) ? nil : event
+        }
+    }
+
+    /// 母艦が前面でタイマー画面を出していて、修飾キーなしの Space なら、パネルへ戻る。
+    /// 設定ページ（トグルやピッカーが Space を使う）とキー記録中は横取りしない
+    private func handleSpace(_ event: NSEvent) -> Bool {
+        guard event.keyCode == 49,
+              let window, event.window === window, window.isKeyWindow,
+              state.selection == .dashboard,
+              !state.onboarding,
+              !HotKeyStatus.shared.suspended,
+              event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty
+        else { return false }
+        shrinkToPanel()
+        HotKeyManager.shared?.allowSpaceBriefly()
+        return true
     }
 
     func show(page: SidebarItem? = nil) {
@@ -59,6 +78,10 @@ final class MainWindowController: NSObject, NSWindowDelegate {
             let host = NSHostingController(
                 rootView: MainWindowView(engine: engine, state: state, shrinkToPanel: { [weak self] in
                     self?.shrinkToPanel()
+                }, finishOnboarding: { [weak self] in
+                    self?.finishOnboarding()
+                }, replayOnboarding: { [weak self] in
+                    self?.showOnboarding()
                 })
             )
             let w = NSWindow(contentViewController: host)
@@ -76,7 +99,7 @@ final class MainWindowController: NSObject, NSWindowDelegate {
             w.isReleasedWhenClosed = false
             // 白ベース方針: ダークモードでも常にライト・和紙背景
             w.appearance = NSAppearance(named: .aqua)
-            w.backgroundColor = NSColor(red: 0xFA / 255, green: 0xFB / 255, blue: 0xFC / 255, alpha: 1) // Tokens.canvas と一致
+            w.backgroundColor = NSColor(red: 0xFC / 255, green: 0xFE / 255, blue: 0xFF / 255, alpha: 1) // Tokens.canvas と一致
             w.titlebarAppearsTransparent = true
             w.titleVisibility = .hidden
             // 位置は覚えない（frameAutosave も center もしない）。母艦はパネルの右上角に呼び出されるだけで、
@@ -92,6 +115,22 @@ final class MainWindowController: NSObject, NSWindowDelegate {
         window?.makeKeyAndOrderFront(nil)
         panelController.hide()
     }
+
+    /// はじめのガイドを出す（初回起動と、設定の「もう一度」から）
+    func showOnboarding() {
+        state.onboarding = true
+        HotKeyStatus.shared.onboarding = true
+        show(page: .dashboard)
+    }
+
+    /// ガイドを終える。途中で閉じた・スキップした場合も「見た」扱いにして、次の起動で繰り返さない
+    func finishOnboarding() {
+        UserDefaults.standard.set(true, forKey: Self.onboardingKey)
+        HotKeyStatus.shared.onboarding = false
+        withAnimation(.easeOut(duration: 0.3)) { state.onboarding = false }
+    }
+
+    static let onboardingKey = "onboarding.keys.v1"
 
     /// 「パネルに戻る」/フォーカスモード用: 母艦を閉じてパネルを出す（明示的なパネル導線）
     func shrinkToPanel() {
@@ -128,6 +167,7 @@ final class MainWindowController: NSObject, NSWindowDelegate {
     // MARK: - 閉じ方の意図分離（Issue #39）
 
     func windowWillClose(_ notification: Notification) {
+        if state.onboarding { finishOnboarding() }
         handOverPositionToPanel()
         // 赤バツ/⌘W はすべてしまう。「パネルに戻る」経由のときだけパネルを出す
         if showPanelOnClose {
@@ -152,13 +192,20 @@ struct MainWindowView: View {
     @ObservedObject var engine: TimerEngine
     @ObservedObject var state: MainWindowState
     var shrinkToPanel: () -> Void
+    var finishOnboarding: () -> Void
+    var replayOnboarding: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
             // fullSizeContentView なので中身が窓の一番上から始まる。トラフィックライトに被らせない
             Color.clear.frame(height: 32)
-            page
-            footer
+            if state.onboarding {
+                OnboardingView(finish: finishOnboarding)
+                    .transition(.opacity)
+            } else {
+                page
+                footer
+            }
         }
         .frame(minWidth: 420, minHeight: 540)
         .background(Tokens.canvas)
@@ -188,36 +235,32 @@ struct MainWindowView: View {
                 shrinkToPanel: shrinkToPanel
             )
         case .settings:
-            SettingsPage(engine: engine, back: { select(.dashboard) })
-        case .philosophy:
-            PhilosophyPage(back: { select(.dashboard) })
-        case .mechanism:
-            MechanismPage(back: { select(.dashboard) })
+            SettingsPage(engine: engine, back: { select(.dashboard) }, replayOnboarding: replayOnboarding)
         }
     }
 
-    /// 下端の細いバー。左に他ページへのリンク、右にパネル復帰のキーの覚え書き
+    /// 下端のバー。左に他ページへのカプセル、右にパネル復帰のキーキャップ（罫線では区切らない #86）
     private var footer: some View {
         VStack(spacing: 0) {
-            Rectangle().fill(Tokens.line).frame(height: 1)
-            HStack(spacing: 16) {
+            HStack(spacing: 6) {
                 footerLink(.settings)
-                footerLink(.philosophy)
-                footerLink(.mechanism)
+                // 思想や仕組みの説明はアプリに置かず、ホームページへ渡す（#86。アプリは道具に徹する）
+                InlineLink(title: "Quiet のこと", symbol: "arrow.up.right") {
+                    if let url = URL(string: "https://quiet.imutaro.com/") { NSWorkspace.shared.open(url) }
+                }
+                .help("ホームページをブラウザで開く")
                 Spacer(minLength: 12)
-                Text("⌃⌥T")
-                    .font(.system(size: 11, design: .monospaced))
-                    .foregroundStyle(Tokens.sumiTertiary)
+                KeyCaps(keys: "⌃⌥T")
                     .help("パネルを表示 / 隠す（どのアプリにいても効く）")
                     .accessibilityLabel("パネルの表示切り替えは コントロール オプション T")
             }
             .padding(.horizontal, 22)
-            .padding(.vertical, 11)
+            .padding(.vertical, 12)
         }
     }
 
     private func footerLink(_ item: SidebarItem) -> some View {
-        InlineLink(title: item.footerLabel, weight: .medium, current: state.selection == item) {
+        InlineLink(title: item.footerLabel, current: state.selection == item) {
             select(item)
         }
     }

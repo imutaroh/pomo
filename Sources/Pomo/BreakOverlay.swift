@@ -154,6 +154,12 @@ struct BreakOverlayView: View {
     // スキップだけ3秒の間を置く（反射クリックの習慣化を防ぐ・one sec の研究知見）。
     // 「+5分」「小さく」は即時 = 延期と放棄を区別する
     @State private var skipEnabled = false
+
+    init(engine: TimerEngine, onCollapse: @escaping () -> Void, skipReady: Bool = false) {
+        self.engine = engine
+        self.onCollapse = onCollapse
+        _skipEnabled = State(initialValue: skipReady)
+    }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -162,11 +168,11 @@ struct BreakOverlayView: View {
             ZStack {
                 Tokens.sumi.opacity(0.92)
 
-                // 呼吸のリズムの琥珀のグロー（4秒周期・休憩のペースメーカー）
+                // 呼吸のリズムの空色のグロー（4秒周期・休憩のペースメーカー）
                 Circle()
                     .fill(RadialGradient(
-                        colors: [Tokens.kohaku.opacity(0.12), .clear],
-                        center: .center, startRadius: 60, endRadius: 380
+                        colors: [Tokens.kohaku.opacity(0.18), .clear],
+                        center: .center, startRadius: 60, endRadius: dim * 0.35
                     ))
                     .frame(width: dim * 0.7, height: dim * 0.7)
                     .scaleEffect(reduceMotion ? 1.0 : (breathe ? 1.1 : 0.9))
@@ -175,39 +181,57 @@ struct BreakOverlayView: View {
                         value: breathe
                     )
 
-                VStack(spacing: 26) {
+                // 数字を主役に、今回の集中を添え、調整は1つの塊に、離れる操作（小さく・スキップ）は控えめに #86
+                VStack(spacing: 0) {
                     Text("ひと休み")
-                        .pomoFont(22, weight: .medium)
-                        .foregroundStyle(Tokens.washi.opacity(0.6))
+                        .pomoFont(20, weight: .bold)
+                        .foregroundStyle(Tokens.washi.opacity(0.55))
 
                     Text(engine.timeString)
-                        .font(.system(size: 110, weight: .medium, design: .monospaced))
-                        .monospacedDigit()
+                        .font(.pomoDigits(128, weight: .bold))
+                        .tracking(-2)
                         .foregroundStyle(Tokens.washi)
                         .contentTransition(.numericText())
+                        .padding(.top, 6)
 
                     if let worked = engine.lastWorkString {
-                        Text("今回の集中 \(worked)")
-                            .font(.system(size: 15, weight: .medium, design: .monospaced))
-                            .foregroundStyle(Tokens.kohaku)
-                            .contentTransition(.numericText())
+                        HStack(spacing: 6) {
+                            Image(systemName: "checkmark.circle.fill")
+                                .font(.system(size: 13, weight: .bold))
+                            Text("今回の集中 \(worked)")
+                                .font(.pomoDigits(15, weight: .bold))
+                                .contentTransition(.numericText())
+                        }
+                        .foregroundStyle(Tokens.kohaku)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 7)
+                        .background(Capsule().fill(Tokens.kohaku.opacity(0.14)))
+                        .padding(.top, 14)
                     }
 
                     ProgressBar(progress: engine.progress, active: true)
-                        .frame(width: min(360, geo.size.width * 0.25), height: 4)
+                        .frame(width: min(300, geo.size.width * 0.22), height: 4)
+                        .padding(.top, 34)
 
-                    Text("画面から目を離して、少し伸びをしよう")
-                        .pomoFont(14)
-                        .foregroundStyle(Tokens.washi.opacity(0.45))
+                    // 長さの調整（−5分 | +5分）はひとつのカプセルにまとめる
+                    HStack(spacing: 0) {
+                        SegmentButton(label: "−5分") { engine.shortenFiveMinutes() }
+                            .disabled(!engine.canShortenBreak)
+                            .opacity(engine.canShortenBreak ? 1 : 0.35)
+                        Rectangle().fill(Tokens.washi.opacity(0.18)).frame(width: 1, height: 18)
+                        SegmentButton(label: "+5分") { engine.extendFiveMinutes() }
+                    }
+                    .background(Capsule().fill(Tokens.washi.opacity(0.1)))
+                    .padding(.top, 36)
 
-                    HStack(spacing: 14) {
-                        PillButton(label: "+5分") { engine.extendFiveMinutes() }
-                        PillButton(label: "小さく", action: onCollapse)
-                        PillButton(label: "スキップ") { engine.skipBreak() }
+                    HStack(spacing: 26) {
+                        QuietTextButton(label: "小さく", action: onCollapse)
+                        QuietTextButton(label: "スキップ") { engine.skipBreak() }
                             .disabled(!skipEnabled)
                             .opacity(skipEnabled ? 1 : 0.35)
                             .animation(.easeOut(duration: 0.4), value: skipEnabled)
                     }
+                    .padding(.top, 20)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
@@ -225,6 +249,47 @@ struct BreakOverlayView: View {
 
 }
 
+/// 休憩画面の −5分 / +5分。カプセルの中の片側
+struct SegmentButton: View {
+    let label: String
+    let action: () -> Void
+    @State private var hovered = false
+
+    var body: some View {
+        Button(action: action) {
+            Text(label)
+                .font(.pomoDigits(15, weight: .bold))
+                .foregroundStyle(Tokens.washi.opacity(0.92))
+                .padding(.horizontal, 24)
+                .padding(.vertical, 11)
+                .background(Capsule().fill(Tokens.washi.opacity(hovered ? 0.14 : 0)))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovered = $0 }
+    }
+}
+
+/// 休憩画面の「小さく」「スキップ」。休憩から離れる操作なので、文字だけで控えめに
+struct QuietTextButton: View {
+    let label: String
+    let action: () -> Void
+    @State private var hovered = false
+
+    var body: some View {
+        Button(action: action) {
+            Text(label)
+                .pomoFont(13, weight: .bold)
+                .foregroundStyle(Tokens.washi.opacity(hovered ? 0.9 : 0.5))
+                .padding(.horizontal, 8)
+                .padding(.vertical, 6)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovered = $0 }
+    }
+}
+
 struct PillButton: View {
     let label: String
     let action: () -> Void
@@ -233,7 +298,7 @@ struct PillButton: View {
     var body: some View {
         Button(action: action) {
             Text(label)
-                .pomoFont(14, weight: .semibold)
+                .pomoFont(14, weight: .bold)
                 .foregroundStyle(Tokens.washi.opacity(0.9))
                 .padding(.horizontal, 22)
                 .padding(.vertical, 10)

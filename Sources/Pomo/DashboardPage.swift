@@ -40,7 +40,7 @@ struct DashboardPage: View {
     @ViewBuilder
     private var status: some View {
         if engine.phase == .idle {
-            sectionEyebrow(statusText)
+            sectionEyebrow(statusText, symbol: settings.mode == .clock ? "clock.fill" : "timer")
         } else {
             HStack(spacing: 7) {
                 // 実行中だけ灯る点。一時停止では消して「止まっている」を色で示す
@@ -48,9 +48,8 @@ struct DashboardPage: View {
                     .fill(engine.isPaused ? Tokens.sumi.opacity(0.25) : Tokens.kohaku)
                     .frame(width: 7, height: 7)
                 Text(statusText)
-                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                    .tracking(1.4)
-                    .foregroundStyle(Tokens.sumiSecondary)
+                    .pomoFont(12, weight: .bold)
+                    .foregroundStyle(engine.isPaused ? Tokens.sumiSecondary : Tokens.kohakuText)
             }
             .accessibilityHidden(true)
         }
@@ -67,23 +66,23 @@ struct DashboardPage: View {
             HStack(spacing: 12) {
                 if let detailLabel {
                     Text(detailLabel)
-                        .font(.system(size: 11, weight: .medium, design: .monospaced))
+                        .font(.pomoDigits(11, weight: .bold))
                         .foregroundStyle(Tokens.kohakuText)
                         .contentTransition(.numericText())
                 }
                 InlineLink(title: "パネルへ", symbol: "rectangle.bottomthird.inset.filled", action: shrinkToPanel)
-                    .help("ウィンドウを閉じて、フローティングパネルで続ける")
+                    .help("ウィンドウを閉じて、フローティングパネルで続ける（Space）")
             }
         }
     }
 
     private var statusText: String {
         switch engine.phase {
-        case .idle: return settings.mode == .clock ? "CLOCK" : "TIMER"
+        case .idle: return settings.mode == .clock ? "時計" : "タイマー"
         case .work:
-            if engine.isPaused { return "PAUSED" }
-            return engine.activeMode == .timer ? "TIMER" : "FOCUS"
-        case .breakTime: return engine.isPaused ? "PAUSED" : "BREAK"
+            if engine.isPaused { return "一時停止中" }
+            return engine.activeMode == .timer ? "計測中" : "集中しています"
+        case .breakTime: return engine.isPaused ? "一時停止中" : "休憩中"
         }
     }
 
@@ -107,8 +106,7 @@ struct DashboardPage: View {
         if engine.phase == .breakTime, let worked = engine.lastWorkString {
             return "今回の集中 \(worked)"
         }
-        // フロー中にスリープを跨いだら、除いた時間を見せる（黙って数字を操作しない #69）
-        return engine.sleepExcludedLabel
+        return nil
     }
 
     // MARK: - リング・モード選択・操作
@@ -122,9 +120,15 @@ struct DashboardPage: View {
             }
 
             if engine.phase == .work, engine.activeMode == .flow {
-                BankedBreakPill(engine: engine).transition(.opacity)
+                BankedBreakPill(engine: engine)
+                    .overlay(alignment: .trailing) { SleepMoon(engine: engine).offset(x: 24) }
+                    .transition(.opacity)
+            }
+            if engine.phase == .work, engine.activeMode == .pomodoro, engine.isApproachingEnd {
+                PostponePill(engine: engine)
             }
 
+            // キーは必要な人向けなので、ボタンに乗せたときの吹き出し（HoverTip）にだけ出す #86
             TimerControlsView(engine: engine, settings: settings, large: true, hideTimerAdjust: true)
                 .padding(.top, engine.phase == .idle ? 0 : 6)
         }
@@ -143,9 +147,8 @@ struct DashboardPage: View {
 
             VStack(spacing: 4) {
                 Text(engine.timeString)
-                    .font(.system(size: settings.mode == .clock && engine.phase == .idle ? 36 : 42,
-                                  weight: .medium, design: .monospaced))
-                    .tracking(-1.5)
+                    .font(.pomoDigits(settings.mode == .clock && engine.phase == .idle ? 38 : 46, weight: .bold))
+                    .tracking(-0.5)
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
                     .foregroundStyle(Tokens.sumi)
@@ -173,15 +176,13 @@ struct DashboardPage: View {
 
             switch settings.mode {
             case .flow:
-                Text("止めるまで、今回の経過時間を測ります。")
-                    .pomoFont(12).foregroundStyle(Tokens.sumiSecondary)
+                EmptyView()
             case .pomodoro:
                 durationRow("集中する時間", value: $settings.pomodoroWorkMinutes)
             case .timer:
                 durationRow("タイマーの時間", value: $settings.timerMinutes)
             case .clock:
-                Text("現在時刻を表示します。開始操作はありません。")
-                    .pomoFont(12).foregroundStyle(Tokens.sumiSecondary)
+                EmptyView()
             }
         }
         .frame(maxWidth: .infinity)
@@ -195,7 +196,7 @@ struct DashboardPage: View {
                     value.wrappedValue = max(5, value.wrappedValue - 5)
                 }
                 Text("\(value.wrappedValue) 分")
-                    .font(.system(size: 15, weight: .semibold, design: .monospaced))
+                    .font(.pomoDigits(16, weight: .bold))
                     .foregroundStyle(Tokens.sumi)
                     .frame(minWidth: 52)
                 adjustButton("plus", disabled: value.wrappedValue >= 120) {
@@ -209,10 +210,9 @@ struct DashboardPage: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(Tokens.sumi.opacity(0.7))
+                .foregroundStyle(Tokens.sumiButton)
                 .frame(width: 28, height: 28)
-                .background(Circle().fill(Color.white))
-                .overlay(Circle().strokeBorder(Tokens.line, lineWidth: 1))
+                .background(Circle().fill(Tokens.usugumo))
         }
         .buttonStyle(PressableButtonStyle())
         .disabled(disabled)
@@ -228,10 +228,11 @@ struct TimerRing: View {
 
     var body: some View {
         ZStack {
-            Circle().stroke(Tokens.line, lineWidth: 1)
+            // 溝は淡い空色の太い輪。進捗は空色で同じ太さに重ねる（細い罫線の計器から、塗りの輪へ #86）
+            Circle().stroke(Tokens.sky, lineWidth: 10)
             Circle()
                 .trim(from: 0, to: max(0.0001, min(1, progress)))
-                .stroke(Tokens.kohaku, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                .stroke(Tokens.kohaku, style: StrokeStyle(lineWidth: 10, lineCap: .round))
                 .rotationEffect(.degrees(-90))
                 .opacity(saturated ? 0.35 : (active ? 1 : 0))
                 .shadow(color: Tokens.kohaku.opacity(glowing ? 0.7 : 0), radius: glowing ? 10 : 0)
@@ -250,12 +251,11 @@ struct BankedBreakPill: View {
             HStack(spacing: 4) {
                 Image(systemName: "cup.and.saucer.fill").font(.system(size: 10))
                 Text("休憩 +\(engine.bankedBreakString)")
-                    .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                    .font(.pomoDigits(12, weight: .bold))
             }
             .foregroundStyle(Tokens.kohakuText)
-            .padding(.horizontal, 12).padding(.vertical, 5)
-            .background(Capsule().fill(hovered ? Tokens.usugumo : Color.white))
-            .overlay(Capsule().strokeBorder(Tokens.kohaku.opacity(hovered ? 0.6 : 0.35), lineWidth: 1))
+            .padding(.horizontal, 12).padding(.vertical, 6)
+            .background(Capsule().fill(hovered ? Tokens.kohaku.opacity(0.22) : Tokens.sky))
         }
         .buttonStyle(PressableButtonStyle())
         .onHover { hovered = $0 }

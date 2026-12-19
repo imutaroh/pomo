@@ -7,30 +7,29 @@ import SwiftUI
 struct SettingsPage: View {
     @ObservedObject var engine: TimerEngine
     @ObservedObject private var settings = Settings.shared
-    @State private var loginEnabled = SMAppService.mainApp.status == .enabled || LoginLaunch.agentInstalled
+    @State private var loginEnabled = LoginLaunch.isEnabled
     @State private var loginNote: String?
     /// ダッシュボードへ戻る（母艦はサイドバーを持たないので、戻り道はページ側が抱える）
     private let back: () -> Void
+    private let replayOnboarding: () -> Void
 
-    init(engine: TimerEngine, back: @escaping () -> Void) {
+    init(engine: TimerEngine, back: @escaping () -> Void, replayOnboarding: @escaping () -> Void) {
         self.engine = engine
         self.back = back
+        self.replayOnboarding = replayOnboarding
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    sectionEyebrow("SETTINGS")
+                    sectionEyebrow("Quiet の設定", symbol: "slider.horizontal.3")
                     Spacer()
                     BackToTimerLink(action: back)
                 }
                 Text("設定")
-                    .pomoFont(18, weight: .semibold)
+                    .pomoFont(20, weight: .heavy)
                     .foregroundStyle(Tokens.sumi)
-                Text("タイマーの形式、休憩のふるまい、音。")
-                    .pomoFont(12)
-                    .foregroundStyle(Tokens.sumiSecondary)
             }
             .staggeredAppear(0)
 
@@ -62,12 +61,6 @@ struct SettingsPage: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
 
-                Text(modeDescription)
-                    .pomoFont(12)
-                    .foregroundStyle(Tokens.sumiSecondary)
-
-                Divider().overlay(Tokens.sumi.opacity(0.05))
-
                 // モード切替で条件行が静かに差し替わる
                 Group {
                     switch settings.mode {
@@ -75,7 +68,7 @@ struct SettingsPage: View {
                         settingRow("休憩の長さ") {
                             Picker("", selection: $settings.flowRatio) {
                                 ForEach([3, 4, 5, 6], id: \.self) { r in
-                                    Text("作業の 1/\(r)（45分なら約\(45 / r)分）").tag(r)
+                                    Text("作業の 1/\(r)").tag(r)
                                 }
                             }
                             .labelsHidden()
@@ -89,12 +82,6 @@ struct SettingsPage: View {
                             }
                             .labelsHidden()
                         }
-                        if settings.flowMaxMinutes > 0 {
-                            Text("上限に届いても止めません。合図（音・グロー・通知）だけ出し、リングは上限を分母に満ちていきます。")
-                                .pomoFont(12)
-                                .foregroundStyle(Tokens.sumiSecondary)
-                                .transition(.opacity)
-                        }
                     case .pomodoro:
                         settingRow("作業") {
                             stepper(value: $settings.pomodoroWorkMinutes, range: 5...120, step: 5, unit: "分")
@@ -107,24 +94,13 @@ struct SettingsPage: View {
                             stepper(value: $settings.timerMinutes, range: 5...120, step: 5, unit: "分")
                         }
                     case .clock:
-                        Text("現在時刻を表示するだけのモードです。開始・一時停止・記録はありません。")
-                            .pomoFont(12)
-                            .foregroundStyle(Tokens.sumiSecondary)
+                        EmptyView()
                     }
                 }
                 .transition(.opacity)
             }
             .animation(.easeOut(duration: 0.25), value: settings.mode)
             .pomoCard()
-        }
-    }
-
-    private var modeDescription: String {
-        switch settings.mode {
-        case .flow: return "作業はカウントアップ。終えると、作業した時間に応じた休憩が自動で算出されます。"
-        case .pomodoro: return "残り時間と今回の経過時間を見ながら、決まった長さで集中と休憩を切り替えます。"
-        case .timer: return "好きな時間を測るだけのカウントダウンタイマーです。"
-        case .clock: return "現在時刻を表示します。開始操作はありません。"
         }
     }
 
@@ -155,17 +131,14 @@ struct SettingsPage: View {
             VStack(alignment: .leading, spacing: 14) {
                 settingRow("集中時の濃さ") {
                     Picker("", selection: opacityBinding) {
-                        Text("15%（ほぼ消える）").tag(15)
+                        Text("15%").tag(15)
                         Text("30%").tag(30)
                         Text("50%").tag(50)
                         Text("70%").tag(70)
-                        Text("100%（透けない）").tag(100)
+                        Text("100%").tag(100)
                     }
                     .labelsHidden()
                 }
-                Text("タイマー実行中、パネルがどれくらい見えるか。マウスを乗せると必ず戻ります。")
-                    .pomoFont(12)
-                    .foregroundStyle(Tokens.sumiSecondary)
             }
             .pomoCard()
         }
@@ -235,12 +208,32 @@ struct SettingsPage: View {
         VStack(alignment: .leading, spacing: 12) {
             sectionLabel("ショートカット")
             VStack(alignment: .leading, spacing: 14) {
-                shortcutRow("開始 / 一時停止", keys: "⌃⌥P", note: "どのアプリにいても効く")
-                shortcutRow("パネルを表示 / 隠す", keys: "⌃⌥T", note: "どのアプリにいても効く")
-                shortcutRow("ページ移動", keys: "⌘1〜4", note: "母艦ウィンドウを開く")
-                shortcutRow("ウィンドウを閉じる", keys: "⌘W", note: "パネルも出さず、すべてしまう")
+                ForEach(ShortcutAction.allCases) { action in
+                    editableShortcutRow(action)
+                }
+                HStack {
+                    Text("はじめのガイド")
+                        .pomoFont(13)
+                        .foregroundStyle(Tokens.sumi)
+                    Spacer()
+                    InlineLink(title: "もう一度", symbol: "play.fill", action: replayOnboarding)
+                }
+                Divider().overlay(Color.white)
+                shortcutRow("パネル ⇄ ウィンドウ", keys: "Space", note: "")
+                shortcutRow("タイマー / 設定", keys: "⌘1〜2", note: "")
+                shortcutRow("ウィンドウを閉じる", keys: "⌘W", note: "")
             }
             .pomoCard()
+        }
+    }
+
+    private func editableShortcutRow(_ action: ShortcutAction) -> some View {
+        HStack(alignment: .top) {
+            Text(action.title)
+                .pomoFont(13)
+                .foregroundStyle(Tokens.sumi)
+            Spacer()
+            ShortcutRecorder(action: action)
         }
     }
 
@@ -255,12 +248,7 @@ struct SettingsPage: View {
                     .foregroundStyle(Tokens.sumiTertiary)
             }
             Spacer()
-            Text(keys)
-                .font(.system(size: 13, weight: .medium, design: .monospaced))
-                .foregroundStyle(Tokens.sumi.opacity(0.75))
-                .padding(.horizontal, 8)
-                .padding(.vertical, 3)
-                .background(RoundedRectangle(cornerRadius: 6).fill(Tokens.sumi.opacity(0.05)))
+            KeyCaps(keys: keys)
         }
     }
 
@@ -276,26 +264,11 @@ struct SettingsPage: View {
                     .pomoFont(13)
                     .foregroundStyle(Tokens.sumi)
                     .onChange(of: loginEnabled) { _, enabled in
-                        if enabled {
-                            // まず正規ルート（SMAppService）。ad-hoc 署名では失敗する既知の制約があるため、
-                            // 非サンドボックス環境に限り LaunchAgent フォールバックで「Macを開いたらそこにいる」を保証する
-                            try? SMAppService.mainApp.register()
-                            if SMAppService.mainApp.status == .enabled {
-                                LoginLaunch.removeAgent() // 二重起動経路を残さない
-                                loginNote = nil
-                            } else if !LoginLaunch.isSandboxed, (try? LoginLaunch.installAgent()) != nil {
-                                loginNote = "LaunchAgent 方式で設定しました（ad-hoc ビルド用の代替。次回ログインから有効）"
-                            } else {
-                                // 登録できなかった: 理由を表示してトグルを戻す。
-                                // 戻し（false 代入）で onChange が再入し else 分岐に入るが、
-                                // そこでは loginNote を消さないので文言は残る。
-                                loginNote = "ログイン項目を登録できませんでした（署名済みのビルドで有効になります）"
-                                loginEnabled = false
-                            }
-                        } else {
-                            try? SMAppService.mainApp.unregister()
-                            LoginLaunch.removeAgent()
-                        }
+                        // 登録に失敗したらトグルを戻す。戻し（false 代入）で onChange が再入するが、
+                        // そのときは文言を消さない（文言を書き換えるのは有効にしようとしたときだけ）
+                        let result = LoginLaunch.setEnabled(enabled)
+                        if enabled { loginNote = result.note }
+                        if result.enabled != enabled { loginEnabled = result.enabled }
                     }
                 if let loginNote {
                     Text(loginNote)
@@ -334,8 +307,7 @@ struct SettingsPage: View {
     private func stepper(value: Binding<Int>, range: ClosedRange<Int>, step: Int, unit: String) -> some View {
         HStack(spacing: 10) {
             Text("\(value.wrappedValue)\(unit)")
-                .font(.system(size: 13, weight: .medium, design: .monospaced))
-                .monospacedDigit()
+                .font(.pomoDigits(13))
                 .foregroundStyle(Tokens.sumi)
             Stepper("", value: value, in: range, step: step)
                 .labelsHidden()
