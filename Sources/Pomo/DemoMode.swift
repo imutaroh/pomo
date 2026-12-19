@@ -57,6 +57,34 @@ enum DemoRender {
                 try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: dir + "/win_\(i).png"))
             }
         }
+        // スリープを跨いだ印（月）を、母艦とパネルで、ふだんと乗せたときの 2 通り描く
+        engine.demoSleep(12 * 60)
+        func shot<V: View>(_ view: V, _ size: NSSize, _ name: String) {
+            let h = NSHostingView(rootView: view.environment(\.controlActiveState, .key))
+            h.frame = NSRect(origin: .zero, size: size)
+            let w = NSWindow(contentRect: h.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+            w.appearance = NSAppearance(named: .aqua)
+            w.contentView = h
+            RunLoop.current.run(until: Date().addingTimeInterval(0.6))
+            h.layoutSubtreeIfNeeded()
+            if let rep = h.bitmapImageRepForCachingDisplay(in: h.bounds) {
+                h.cacheDisplay(in: h.bounds, to: rep)
+                try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: dir + "/" + name))
+            }
+        }
+        for (tip, n) in [(false, "moon"), (true, "moontip")] {
+            SleepMoon.previewTip = tip
+            engine.demoBackdate(0)
+            shot(MainWindowView(engine: engine, state: MainWindowState(), shrinkToPanel: {}, finishOnboarding: {}, replayOnboarding: {}), NSSize(width: 420, height: 540), "sleep_win_\(n).png")
+            if tip {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { DemoState.shared.hover = true }
+            }
+            shot(ZStack {
+                LinearGradient(colors: [demoColor(0xBFE6FF), demoColor(0xEAF6FF), demoColor(0xF4EEFF)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                PanelView(engine: engine).frame(width: 196, height: 197)
+            }, NSSize(width: 280, height: 280), "sleep_panel_\(n).png")
+        }
+        SleepMoon.previewTip = false
         engine.reset()
         Settings.shared.mode = .pomodoro
         engine.settingsChanged()

@@ -62,8 +62,7 @@ struct PanelView: View {
         if engine.phase == .breakTime, let worked = engine.lastWorkString {
             return "今回の集中 \(worked)"
         }
-        // フロー中にスリープを跨いだら、除いた時間を見せる（黙って数字を操作しない #69）
-        return engine.sleepExcludedLabel
+        return nil
     }
 
     var body: some View {
@@ -227,6 +226,8 @@ struct PanelView: View {
                     .onHover { pillHovered = $0 }
                     .help("作業を終えて、この長さの休憩を始める（\(settings.combo(for: .takeBreak).display)）")
                     .allowsHitTesting(armed)
+                    // スリープを跨いだ印。カプセルを中央から動かさないよう、右に重ねて置く
+                    .overlay(alignment: .trailing) { SleepMoon(engine: engine, tipShift: 16).offset(x: 20) }
                 } else if engine.phase == .work && engine.activeMode == .pomodoro && engine.isApproachingEnd {
                     // 終わる1分前の予告。パネルに乗せなくても見え、乗せれば押せる
                     PostponePill(engine: engine, compact: true)
@@ -318,6 +319,44 @@ struct TimerControlsView: View {
 }
 
 /// 母艦のボタンに乗せたときの吹き出し。何をするか＋（あれば）同じことができるキー
+/// フロー中にスリープを跨いだ印。休憩のカプセルの横に月だけを置き、乗せたときに除いた時間を吹き出しで見せる
+/// （黙って数字を操作しない #69。文を出し続けるのはやめた #86）
+struct SleepMoon: View {
+    @ObservedObject var engine: TimerEngine
+    /// 吹き出しの右端を月からどれだけ右へ出すか（パネルは幅が狭いので、右端ぎりぎりまで寄せる）
+    var tipShift: CGFloat = 8
+    @State private var hovered = false
+    #if DEBUG
+    /// 確認用の描き出しで、乗せた状態を描く
+    nonisolated(unsafe) static var previewTip = false
+    #endif
+
+    private var showsTip: Bool {
+        #if DEBUG
+        if Self.previewTip { return true }
+        #endif
+        return hovered
+    }
+
+    var body: some View {
+        if let label = engine.sleepExcludedLabel {
+            Image(systemName: "moon.fill")
+                .font(.system(size: 11))
+                .foregroundStyle(Tokens.sumiSecondary)
+                .frame(width: 18, height: 18)
+                .contentShape(Rectangle())
+                .onHover { hovered = $0 }
+                .overlay(alignment: .bottomTrailing) {
+                    if showsTip {
+                        HoverTip(label: label, keys: nil).fixedSize().offset(x: tipShift, y: -24)
+                    }
+                }
+                .animation(.easeOut(duration: 0.15), value: hovered)
+                .accessibilityLabel(label)
+        }
+    }
+}
+
 struct HoverTip: View {
     let label: String
     let keys: String?

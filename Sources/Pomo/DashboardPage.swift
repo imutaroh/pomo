@@ -106,8 +106,7 @@ struct DashboardPage: View {
         if engine.phase == .breakTime, let worked = engine.lastWorkString {
             return "今回の集中 \(worked)"
         }
-        // フロー中にスリープを跨いだら、除いた時間を見せる（黙って数字を操作しない #69）
-        return engine.sleepExcludedLabel
+        return nil
     }
 
     // MARK: - リング・モード選択・操作
@@ -121,7 +120,9 @@ struct DashboardPage: View {
             }
 
             if engine.phase == .work, engine.activeMode == .flow {
-                BankedBreakPill(engine: engine).transition(.opacity)
+                BankedBreakPill(engine: engine)
+                    .overlay(alignment: .trailing) { SleepMoon(engine: engine).offset(x: 24) }
+                    .transition(.opacity)
             }
             if engine.phase == .work, engine.activeMode == .pomodoro, engine.isApproachingEnd {
                 PostponePill(engine: engine)

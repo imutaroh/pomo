@@ -271,6 +271,9 @@ final class TimerEngine: ObservableObject {
         refresh()
     }
 
+    /// 確認用の描き出しで、スリープをまたいだ状態にする
+    func demoSleep(_ seconds: Int) { sleepExcludedSeconds = seconds }
+
     /// 確認用の描き出しで、休憩の残りを秒単位で進める
     func demoAdvanceCountdown(_ seconds: TimeInterval) {
         endDate = endDate?.addingTimeInterval(-seconds)
